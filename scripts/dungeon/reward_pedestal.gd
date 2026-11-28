@@ -4,19 +4,15 @@ class_name RewardPedestal
 # The Arena Below - Reward Pedestal
 # Displays rewards and handles player interaction.
 
-
 enum RewardType {
 	HEAL,
 	DAMAGE,
 	MAX_HEALTH
 }
 
-
 # --------------------------------------------------
 # TEXTURES
 # --------------------------------------------------
-
-
 @export var heal_texture: Texture2D = preload(
 	"res://art/dungeon/rewards/healing.png"
 )
@@ -29,12 +25,9 @@ enum RewardType {
 	"res://art/dungeon/rewards/max_health.png"
 )
 
-
 # --------------------------------------------------
 # SETTINGS
 # --------------------------------------------------
-
-
 @export var reward_type: RewardType = RewardType.HEAL
 
 @export var interaction_range: float = 55.0
@@ -46,12 +39,9 @@ enum RewardType {
 @export var float_speed: float = 2.5
 @export var float_amount: float = 3.0
 
-
 # --------------------------------------------------
 # STATE
 # --------------------------------------------------
-
-
 var highlighted: bool = false
 var claimed: bool = false
 var unavailable: bool = false
@@ -59,54 +49,37 @@ var unavailable: bool = false
 var animation_time: float = 0.0
 var float_offset: float = 0.0
 
-
 # --------------------------------------------------
 # INITIALIZATION
 # --------------------------------------------------
-
-
 func _ready() -> void:
-
 	z_index = 0
 
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 	create_pedestal_collision()
-
 	queue_redraw()
 
 	print("NEW REWARD PEDESTAL LOADED")
 	print("Reward: ", get_reward_name())
 
-
 func setup(type: RewardType) -> void:
-
 	reward_type = type
-
 	queue_redraw()
 
-
 func _process(delta: float) -> void:
-
 	animation_time += delta
-
 	float_offset = (
 		sin(animation_time * float_speed)
 		* float_amount
 	)
-
 	queue_redraw()
-
 
 # --------------------------------------------------
 # COLLISION
 # --------------------------------------------------
-
-
 func create_pedestal_collision() -> void:
-
 	var body: StaticBody2D = StaticBody2D.new()
-
 	body.name = "PedestalCollision"
 
 	# Same collision layer as walls and obstacles.
@@ -134,14 +107,10 @@ func create_pedestal_collision() -> void:
 
 	print("Reward pedestal collision created: ", global_position)
 
-
 # --------------------------------------------------
 # REWARD INFORMATION
 # --------------------------------------------------
-
-
 func get_reward_name() -> String:
-
 	match reward_type:
 
 		RewardType.HEAL:
@@ -155,9 +124,7 @@ func get_reward_name() -> String:
 
 	return "Unknown Reward"
 
-
 func get_reward_color() -> Color:
-
 	match reward_type:
 
 		RewardType.HEAL:
@@ -171,9 +138,7 @@ func get_reward_color() -> Color:
 
 	return Color.WHITE
 
-
 func get_reward_texture() -> Texture2D:
-
 	match reward_type:
 
 		RewardType.HEAL:
@@ -187,14 +152,11 @@ func get_reward_texture() -> Texture2D:
 
 	return null
 
-
 # --------------------------------------------------
 # INTERACTION
 # --------------------------------------------------
 
-
 func is_player_near(player_position: Vector2) -> bool:
-
 	if claimed or unavailable:
 		return false
 
@@ -202,40 +164,29 @@ func is_player_near(player_position: Vector2) -> bool:
 		player_position
 	) <= interaction_range
 
-
 func set_highlighted(value: bool) -> void:
-
 	if highlighted == value:
 		return
 
 	highlighted = value
-
 	queue_redraw()
 
-
 func set_claimed(value: bool) -> void:
-
 	claimed = value
 	highlighted = false
 
 	queue_redraw()
 
-
 func set_unavailable(value: bool) -> void:
-
 	unavailable = value
 	highlighted = false
 
 	queue_redraw()
 
-
 # --------------------------------------------------
 # DRAWING
 # --------------------------------------------------
-
-
 func _draw() -> void:
-
 	draw_pedestal()
 
 	if not claimed:
@@ -243,10 +194,8 @@ func _draw() -> void:
 
 	draw_reward_label()
 
-
 # Draw the stone pedestal.
 func draw_pedestal() -> void:
-
 	var half_size: float = pedestal_size / 2.0
 
 	var pedestal_rect: Rect2 = Rect2(
@@ -256,7 +205,7 @@ func draw_pedestal() -> void:
 		pedestal_size
 	)
 
-	# Shadow.
+	# Shadows
 	draw_rect(
 		Rect2(
 			-half_size + 3.0,
@@ -267,35 +216,33 @@ func draw_pedestal() -> void:
 		Color(0.0, 0.0, 0.0, 0.3)
 	)
 
-	# Main stone base.
+	# Main stone base
 	draw_rect(
 		pedestal_rect,
 		Color("#51473D")
 	)
 
-	# Raised stone surface.
+	# Raised stone surface
 	draw_rect(
 		pedestal_rect.grow(-3.0),
 		Color("#857564")
 	)
 
-	# Inner stone surface.
+	# Inner stone surface
 	draw_rect(
 		pedestal_rect.grow(-6.0),
 		Color("#A3937E")
 	)
 
-	# Darken unavailable rewards.
+	# Darken unavailable rewards
 	if unavailable:
-
 		draw_rect(
 			pedestal_rect,
 			Color(0.0, 0.0, 0.0, 0.45)
 		)
 
-	# Green border for the selected reward.
+	# Green border for the selected reward
 	if claimed:
-
 		draw_rect(
 			pedestal_rect.grow(2.0),
 			Color("#54CF75"),
@@ -303,9 +250,8 @@ func draw_pedestal() -> void:
 			2.0
 		)
 
-	# Gold border when the player is nearby.
+	# Gold border when the player is nearby
 	elif highlighted and not unavailable:
-
 		draw_rect(
 			pedestal_rect.grow(2.0),
 			Color("#F2D15B"),
@@ -313,10 +259,8 @@ func draw_pedestal() -> void:
 			2.0
 		)
 
-
-# Draw the floating reward texture.
+# Draw the floating reward texture
 func draw_reward_icon() -> void:
-
 	var texture: Texture2D = get_reward_texture()
 
 	if texture == null:
@@ -349,7 +293,6 @@ func draw_reward_icon() -> void:
 	var icon_color: Color = Color.WHITE
 
 	if unavailable:
-
 		icon_color = Color(
 			0.4,
 			0.4,
@@ -365,11 +308,9 @@ func draw_reward_icon() -> void:
 	)
 
 
-# Backup icon if a texture is missing or invalid.
+# Backup icon if a texture is missing or invalid
 func draw_fallback_icon() -> void:
-
 	var icon_color: Color = get_reward_color()
-
 	if unavailable:
 		icon_color = Color("#555555")
 
@@ -396,14 +337,9 @@ func draw_fallback_icon() -> void:
 # --------------------------------------------------
 # LABELS
 # --------------------------------------------------
-
-
 func draw_reward_label() -> void:
-
 	var font: Font = ThemeDB.fallback_font
-
 	var label_text: String = get_reward_name()
-
 	var label_color: Color = Color("#E8DFD1")
 
 	if highlighted:
@@ -428,7 +364,6 @@ func draw_reward_label() -> void:
 	)
 
 	if claimed:
-
 		draw_centered_text(
 			font,
 			"Selected",
@@ -438,7 +373,6 @@ func draw_reward_label() -> void:
 		)
 
 	elif unavailable:
-
 		draw_centered_text(
 			font,
 			"Unavailable",
@@ -447,14 +381,12 @@ func draw_reward_label() -> void:
 			Color("#777777")
 		)
 
-
 func draw_centered_text(
 	font: Font,
 	label_text: String,
 	y: float,
 	font_size: int,
-	color: Color
-) -> void:
+	color: Color ) -> void:
 
 	var text_width: float = font.get_string_size(
 		label_text,

@@ -28,8 +28,12 @@ const REWARD_PEDESTAL_SCENE = preload(
 	"res://scenes/dungeon/reward_pedestal.tscn"
 )
 
+const SPIKE_TRAP_SCENE = preload(
+	"res://scenes/dungeon/SpikeTrap.tscn"
+)
+
 const FIREBOLT_SCENE = preload(
-    "res://scenes/dungeon/firebolt.tscn"
+	"res://scenes/dungeon/firebolt.tscn"
 )
 
 const SWORD = preload(
@@ -48,13 +52,24 @@ const FISTS = preload(
 	"res://resources/weapons/fists.tres"
 )
 
-
 @export_group("Enemy Spawning")
 @export var min_enemies: int = 2
 @export var max_enemies: int = 4
 @export var enemy_spawn_distance: float = 80.0
 @export var enemy_spacing: float = 45.0
 @export var enemy_movement_enabled: bool = true
+
+# Spike trap stuff
+@export_group("Floor Traps")
+@export var traps_enabled: bool = true
+@export var min_traps: int = 1
+@export var max_traps: int = 3
+@export var trap_damage: int = 10
+@export var trap_spawn_clearance: float = 60.0
+@export var trap_exit_clearance: float = 60.0
+@export var trap_spacing: int = 2
+@export var trap_wall_clearance: int = 2
+@export var trap_debug_messages: bool = false
 
 # Relative weights, not percentages that must add to 100.
 @export_group("Enemy Type Weights")
@@ -73,6 +88,7 @@ const FISTS = preload(
 @onready var weapon_pedestals: Node2D = $WeaponPedestals
 @onready var reward_pedestals: Node2D = $RewardPedestals
 @onready var hud = $HUD
+@onready var traps: Node2D = $Traps
 
 var encounter_state: EncounterState = EncounterState.UNLOCKED
 var transitioning: bool = false
@@ -85,14 +101,19 @@ var nearest_reward_pedestal: RewardPedestal = null
 
 var reward_selected: bool = false
 
-func _ready() -> void:
-	# A new dungeon starts a fresh run.
+var trap_tiles: Array[Vector2i] = []
 
+var trap_rng: RandomNumberGenerator = (
+	RandomNumberGenerator.new()
+)
+
+func _ready() -> void:
+	# A new dungeon starts a fresh run
 	if not GameManager.run_started:
 		GameManager.start_new_run()
 
 	apply_difficulty_settings()
-	
+	trap_rng.randomize()
 	RunData.restore_dungeon_player(dungeon_player)
 
 	dungeon_player.health_changed.connect(
@@ -106,7 +127,7 @@ func _ready() -> void:
 	dungeon_player.weapon_equipped.connect(
 		on_weapon_equipped
 	)
-	
+
 	dungeon_player.firebolt_cast.connect(
 		on_firebolt_cast
 	)
@@ -129,7 +150,7 @@ func _ready() -> void:
 	hud.update_upgrades()
 
 	dungeon_generator.generate_dungeon()
-	
+
 	dungeon_player.health_changed.connect(
 		func(value: int, _maximum: int) -> void:
 			RunData.save_health(value)
@@ -144,6 +165,7 @@ func _ready() -> void:
 		push_error("Dungeon generation failed.")
 
 		set_physics_process(false)
+		set_process_unhandled_key_input(false)
 		dungeon_player.set_physics_process(false)
 		return
 
@@ -172,13 +194,10 @@ func _physics_process(_delta: float) -> void:
 		)
 	)
 
-	var distance: float = (
-		dungeon_player.global_position.distance_to(
-			exit_position
+	var player_feet: Vector2 = (
+		dungeon_player.get_node("CollisionShape2D").global_position
 		)
-	)
-
-	if distance < 12.0:
+	if player_feet.distance_to(exit_position) < 12.0:
 		if dungeon_generator.has_next_room():
 			advance_room()
 		else:
@@ -231,15 +250,15 @@ func get_current_room() -> Rect2i:
 func start_room_encounter() -> void:
 	remaining_enemies = 0
 	reward_selected = false
+	clear_traps()
 
-	
 	if dungeon_generator.is_start_room():
 		if dungeon_player.has_weapon():
 			encounter_state = EncounterState.UNLOCKED
 			dungeon_generator.unlock_exit()
 
 			hud.show_interaction(
-                "Weapon retained. Continue to the exit."
+				"Weapon retained. Continue to the exit."
 			)
 
 			print("Existing weapon restored.")
@@ -250,16 +269,20 @@ func start_room_encounter() -> void:
 			spawn_weapon_pedestals()
 
 			hud.show_interaction(
-                "Choose a weapon to continue."
+				"Choose a weapon to continue."
 			)
 
 			print("Starting room entered.")
 
 	elif dungeon_generator.is_combat_room():
 		encounter_state = EncounterState.LOCKED
+		dungeon_generator.lock_exit()
 
 		build_navigation_grid()
+
 		spawn_enemies()
+
+		spawn_traps()
 
 		print("Combat room started.")
 
@@ -296,6 +319,7 @@ func load_next_room() -> void:
 	clear_enemies()
 	clear_weapon_pedestals()
 	clear_reward_pedestals()
+	clear_traps()
 
 	hud.hide_interaction()
 
@@ -313,15 +337,16 @@ func load_next_room() -> void:
 	transitioning = false
 
 func spawn_player() -> void:
+
 	dungeon_player.global_position = (
 		dungeon_generator.to_global(
-			dungeon_generator.get_current_room_center()
+			dungeon_generator.get_player_spawn_position()
 		)
 	)
 
 	dungeon_player.velocity = Vector2.ZERO
-	dungeon_player.reset_physics_interpolation()
 
+	dungeon_player.reset_physics_interpolation()
 # --------------------------------------------------
 # WEAPON SELECTION
 # --------------------------------------------------
@@ -605,7 +630,7 @@ func get_random_enemy_type() -> int:
 		return 2  # HEAVY
 
 	return 3  # RANGED
-	
+
 func spawn_enemies() -> void:
 	if not dungeon_generator.is_combat_room():
 		return
@@ -971,6 +996,7 @@ func clear_reward_pedestals() -> void:
 func on_player_defeated() -> void:
 	encounter_state = EncounterState.FAILED
 	transitioning = false
+	disable_all_traps()
 
 	for enemy in enemies.get_children():
 		enemy.set_physics_process(false)
@@ -995,6 +1021,7 @@ func complete_dungeon() -> void:
 	clear_enemies()
 	clear_weapon_pedestals()
 	clear_reward_pedestals()
+	clear_traps()
 
 	hud.hide_interaction()
 
@@ -1023,23 +1050,11 @@ func complete_dungeon() -> void:
 	)
 
 
-	# Start the arena after completing the final reward room.
-	# Deferred so we do not replace the current scene while
-	# processing the dungeon exit.
-	call_deferred("transition_to_arena")
-	
-	
+	# Save the run before transitioning to the arena.
 	RunData.save_dungeon_player(dungeon_player)
-
 	call_deferred("go_to_arena")
 
 func go_to_arena() -> void:
-	if encounter_state != EncounterState.COMPLETE:
-		return
-
-	GameManager.enter_arena()
-
-func transition_to_arena() -> void:
 	if encounter_state != EncounterState.COMPLETE:
 		return
 
@@ -1047,7 +1062,7 @@ func transition_to_arena() -> void:
 		push_error("Cannot enter arena without a weapon.")
 		return
 
-	DungeonToArena.enter_arena(get_tree())
+	GameManager.enter_arena()
 
 # --------------------------------------------------
 # FIREBOLT PROJECTILES
@@ -1069,11 +1084,15 @@ func on_firebolt_cast(
 	)
 
 	print("Firebolt projectile spawned.")
-	
+
 func apply_difficulty_settings() -> void:
 	match GameManager.current_dungeon:
 
 		1:
+			min_traps = 1
+			max_traps = 3
+			trap_damage = 10
+
 			min_enemies = 2
 			max_enemies = 3
 
@@ -1083,6 +1102,10 @@ func apply_difficulty_settings() -> void:
 			ranged_weight = 10
 
 		2:
+			min_traps = 2
+			max_traps = 4
+			trap_damage = 10
+
 			min_enemies = 3
 			max_enemies = 4
 
@@ -1092,6 +1115,10 @@ func apply_difficulty_settings() -> void:
 			ranged_weight = 15
 
 		3:
+			min_traps = 3
+			max_traps = 5
+			trap_damage = 10
+
 			min_enemies = 4
 			max_enemies = 5
 
@@ -1106,3 +1133,207 @@ func apply_difficulty_settings() -> void:
 		" | Difficulty: ",
 		GameManager.get_difficulty_name()
 	)
+
+# --------------------------------------------------
+# FLOOR TRAPS
+# --------------------------------------------------
+func spawn_traps() -> void:
+	clear_traps()
+
+	if not traps_enabled:
+		return
+
+	# Traps only appear in combat rooms
+	if not dungeon_generator.is_combat_room():
+		return
+
+	var room: Rect2i = get_current_room()
+
+	var target_count: int = trap_rng.randi_range(
+		maxi(0, mini(min_traps, max_traps)),
+		maxi(0, maxi(min_traps, max_traps))
+	)
+
+	var valid_tiles: Array[Vector2i] = []
+
+	# Find all possible trap locations
+	for y in range(
+		room.position.y + trap_wall_clearance,
+		room.end.y - trap_wall_clearance
+	):
+
+		for x in range(
+			room.position.x + trap_wall_clearance,
+			room.end.x - trap_wall_clearance
+		):
+
+			var tile: Vector2i = Vector2i(x, y)
+
+			if is_valid_trap_tile(tile):
+
+				valid_tiles.append(tile)
+
+	# Randomize the order of possible locations
+	valid_tiles.shuffle()
+
+	# Place traps until the target count is reached
+	for tile in valid_tiles:
+		if trap_tiles.size() >= target_count:
+			break
+
+		if not has_trap_spacing(tile):
+			continue
+
+		create_spike_trap(tile)
+	print(
+		"Spike traps spawned: ",
+		trap_tiles.size(),
+		"/",
+		target_count
+	)
+
+# --------------------------------------------------
+# VALID LOCATION CHECKS
+# --------------------------------------------------
+func is_valid_trap_tile(tile: Vector2i) -> bool:
+
+	if trap_overlaps_obstacle(tile):
+
+		return false
+
+	var tile_position: Vector2 = (
+		get_trap_tile_position(tile)
+	)
+
+	var spawn_position: Vector2 = (
+		dungeon_generator.get_player_spawn_position()
+	)
+
+	var exit_position: Vector2 = (
+		dungeon_generator.get_exit_position()
+	)
+
+	# Keep traps away from the player's spawn.
+	if tile_position.distance_to(
+		spawn_position
+	) < trap_spawn_clearance:
+
+		return false
+
+	# Also account for the player's foot collision.
+	var spawn_feet: Vector2 = (
+		spawn_position + Vector2(0, 25)
+	)
+
+	if tile_position.distance_to(
+		spawn_feet
+	) < trap_spawn_clearance:
+
+		return false
+
+	# Keep traps away from the room exit.
+	if tile_position.distance_to(
+		exit_position
+	) < trap_exit_clearance:
+
+		return false
+
+	return true
+
+# Check whether the tile is occupied by an obstacle
+func trap_overlaps_obstacle(tile: Vector2i) -> bool:
+	for obstacle in dungeon_generator.obstacles:
+
+		# Avoid the obstacle and its neighboring tiles.
+		if obstacle.grow(2).has_point(tile):
+
+			return true
+	return false
+
+# Prevent traps from spawning too close together
+func has_trap_spacing(tile: Vector2i) -> bool:
+	for existing_tile in trap_tiles:
+
+		var distance_x: int = absi(
+			tile.x - existing_tile.x
+		)
+
+		var distance_y: int = absi(
+			tile.y - existing_tile.y
+		)
+
+		if (
+			distance_x <= trap_spacing
+			and distance_y <= trap_spacing
+		):
+
+			return false
+
+	return true
+
+# --------------------------------------------------
+# POSITIONING
+# --------------------------------------------------
+func get_trap_tile_position(
+	tile: Vector2i ) -> Vector2:
+
+	var size: float = float(
+		dungeon_generator.tile_size
+	)
+
+	return Vector2(
+		(tile.x + 0.5) * size,
+		(tile.y + 0.5) * size
+	)
+
+# --------------------------------------------------
+# CREATE TRAP
+# --------------------------------------------------
+func create_spike_trap(tile: Vector2i) -> void:
+	var trap = SPIKE_TRAP_SCENE.instantiate()
+
+	trap.damage = trap_damage
+
+	trap.debug_messages = trap_debug_messages
+
+	trap.setup(dungeon_player)
+
+	var tile_position: Vector2 = (
+		get_trap_tile_position(tile)
+	)
+
+	var world_position: Vector2 = (
+		dungeon_generator.to_global(tile_position)
+	)
+
+	trap.position = traps.to_local(world_position)
+
+	traps.add_child(trap)
+
+	trap_tiles.append(tile)
+
+	if trap_debug_messages:
+
+		print(
+			"Spike trap created at tile ",
+			tile
+		)
+
+# --------------------------------------------------
+# CLEANUP
+# --------------------------------------------------
+func clear_traps() -> void:
+	for trap in traps.get_children():
+
+		trap.disable_trap()
+
+		traps.remove_child(trap)
+
+		trap.queue_free()
+
+	trap_tiles.clear()
+
+func disable_all_traps() -> void:
+	for trap in traps.get_children():
+
+		trap.disable_trap()

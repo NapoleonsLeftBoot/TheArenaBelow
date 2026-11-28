@@ -1,0 +1,167 @@
+[gd_scene format=3 uid="uid://tiitowyxj5x8"]
+
+[ext_resource type="Script" uid="uid://cd74ymqmhhagi" path="res://scripts/dungeon/dungeon_level.gd" id="1_urihy"]
+[ext_resource type="Script" uid="uid://df44jdnrqpv51" path="res://scripts/dungeon/dungeon_generator.gd" id="2_cjnbm"]
+[ext_resource type="PackedScene" uid="uid://btwnpybhqi71q" path="res://scenes/dungeon/DungeonPlayer.tscn" id="2_ur5pq"]
+[ext_resource type="TileSet" uid="uid://vdwknwskwhcw" path="res://art/dungeon/tilesets/prison_tileset.tres" id="4_gws18"]
+[ext_resource type="Script" uid="uid://upg4jcu0cmvf" path="res://scripts/dungeon/dungeon_hud.gd" id="4_hoaul"]
+[ext_resource type="Texture2D" uid="uid://jmpde735ysdb" path="res://art/dungeon/doors/door_locked.tres" id="5_ayiaq"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gws18"]
+size = Vector2(10, 6)
+
+[node name="DungeonLevel" type="Node2D" unique_id=317267156]
+y_sort_enabled = true
+script = ExtResource("1_urihy")
+
+[node name="DungeonPlayer" parent="." unique_id=428537041 instance=ExtResource("2_ur5pq")]
+shield_visual_offset = Vector2(0, 9)
+
+[node name="CollisionShape2D" parent="DungeonPlayer" index="0" unique_id=394702026]
+disabled = true
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="DungeonPlayer" unique_id=77546852]
+modulate = Color(0.007843138, 0.011764706, 1, 1)
+position = Vector2(0, 15)
+shape = SubResource("RectangleShape2D_gws18")
+
+[node name="Camera2D" type="Camera2D" parent="DungeonPlayer" unique_id=610803447]
+zoom = Vector2(3, 3)
+
+[node name="DungeonGenerator" type="Node2D" parent="." unique_id=115314229]
+y_sort_enabled = true
+script = ExtResource("2_cjnbm")
+room_count = 9
+tile_size = null
+theme_override = null
+room_min_width = null
+room_max_width = null
+room_min_height = null
+room_max_height = null
+wall_thickness = null
+spawn_wall_clearance = null
+exit_wall_clearance = 1
+obstacle_min_count = 6
+obstacle_max_count = 14
+obstacle_min_size = null
+obstacle_max_size = null
+obstacle_spacing = null
+pillar_collision_size = null
+pillar_collision_offset = Vector2(0, -8)
+crate_collision_size = null
+barrel_collision_size = null
+reward_room_chance = null
+combat_rooms_per_reward = null
+door_scale = null
+door_visual_offset = null
+arena_door_tint = null
+door_collision_width = null
+door_collision_extra_depth = null
+door_interior_half_width = null
+door_trigger_offset = 6.0
+wall_alternative_chance = null
+wall_damage_chance = null
+wall_banner_chance = null
+wall_banner_spacing = null
+wall_banners_enabled = null
+max_banners_per_room = null
+
+[node name="WallCollisions" type="Node2D" parent="DungeonGenerator" unique_id=427525737]
+
+[node name="FloorTiles" type="TileMapLayer" parent="DungeonGenerator" unique_id=469099725]
+z_index = -3
+texture_filter = 1
+scale = Vector2(1.25, 1.25)
+tile_set = ExtResource("4_gws18")
+collision_enabled = false
+
+[node name="WallTiles" type="TileMapLayer" parent="DungeonGenerator" unique_id=648780359]
+z_index = -2
+texture_filter = 1
+scale = Vector2(1.25, 1.25)
+tile_set = ExtResource("4_gws18")
+collision_enabled = false
+
+[node name="ObstacleGraphics" type="Node2D" parent="DungeonGenerator" unique_id=506915853]
+y_sort_enabled = true
+texture_filter = 1
+
+[node name="ExitSprite" type="Sprite2D" parent="DungeonGenerator" unique_id=901780920]
+z_index = -1
+texture_filter = 1
+texture = ExtResource("5_ayiaq")
+
+[node name="DoorInterior" type="Polygon2D" parent="DungeonGenerator/ExitSprite" unique_id=943931462]
+show_behind_parent = true
+color = Color(0, 0, 0, 0)
+
+[node name="DoorCollision" type="StaticBody2D" parent="DungeonGenerator" unique_id=1295014564]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DungeonGenerator/DoorCollision" unique_id=1860297527]
+light_mask = 0
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1690501280]
+y_sort_enabled = true
+
+[node name="WeaponPedestals" type="Node2D" parent="." unique_id=172572991]
+
+[node name="RewardPedestals" type="Node2D" parent="." unique_id=959426764]
+
+[node name="Traps" type="Node2D" parent="." unique_id=2042940277]
+z_index = -1
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1075122694]
+script = ExtResource("4_hoaul")
+
+[node name="HealthBar" type="ProgressBar" parent="HUD" unique_id=1039127939]
+offset_left = 20.0
+offset_top = 45.0
+offset_right = 260.0
+offset_bottom = 72.0
+mouse_filter = 2
+value = 100.0
+
+[node name="HealthLabel" type="Label" parent="HUD" unique_id=1191306558]
+offset_left = 20.0
+offset_top = 15.0
+offset_right = 60.0
+offset_bottom = 38.0
+text = "Health: 100/100"
+
+[node name="StatusLabel" type="Label" parent="HUD" unique_id=759977595]
+offset_left = 20.0
+offset_top = 80.0
+offset_right = 60.0
+offset_bottom = 103.0
+
+[node name="WeaponLabel" type="Label" parent="HUD" unique_id=1301241298]
+offset_left = 20.0
+offset_top = 110.0
+offset_right = 60.0
+offset_bottom = 133.0
+theme_override_font_sizes/font_size = 18
+text = "Weapon: None"
+
+[node name="InteractionLabel" type="Label" parent="HUD" unique_id=1419586289]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -68.0
+offset_top = -23.0
+offset_right = 68.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Choose a weapon"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="UpgradeLabel" type="Label" parent="HUD" unique_id=2045378342]
+offset_left = 20.0
+offset_top = 140.0
+offset_right = 164.0
+offset_bottom = 163.0
+text = "Damage Bonus: +0"
+
+[editable path="DungeonPlayer"]

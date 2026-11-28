@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://c1py1punwc1ms"]
+
+[ext_resource type="Texture2D" uid="uid://fsfwkik8kw28" path="res://art/dungeon/source_assets/0x72_DungeonTilesetII_v1.7/0x72_DungeonTilesetII_v1.7.png" id="1_erwxi"]
+[ext_resource type="Script" uid="uid://dd33piqm24c3o" path="res://scripts/dungeon/spike_trap.gd" id="1_nr2kr"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nr2kr"]
+atlas = ExtResource("1_erwxi")
+region = Rect2(48, 192, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_smm0s"]
+atlas = ExtResource("1_erwxi")
+region = Rect2(64, 192, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f36k2"]
+atlas = ExtResource("1_erwxi")
+region = Rect2(16, 192, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4wxu2"]
+atlas = ExtResource("1_erwxi")
+region = Rect2(32, 192, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_tv4x4"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nr2kr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_smm0s")
+}],
+"loop": 2,
+"name": &"active",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f36k2")
+}],
+"loop": 2,
+"name": &"inactive",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4wxu2")
+}],
+"loop": 2,
+"name": &"warning",
+"speed": 1.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wblkt"]
+
+[node name="SpikeTrap" type="Area2D" unique_id=1193634145]
+z_index = -1
+script = ExtResource("1_nr2kr")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1030253234]
+texture_filter = 1
+scale = Vector2(1.25, 1.25)
+sprite_frames = SubResource("SpriteFrames_tv4x4")
+animation = &"active"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1072820255]
+shape = SubResource("RectangleShape2D_wblkt")
