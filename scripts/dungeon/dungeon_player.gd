@@ -55,35 +55,74 @@ var firebolt_cooldown_remaining: float = 0.0
 var shield_cooldown_remaining: float = 0.0
 var shield_time_remaining: float = 0.0
 var shield_active: bool = false
+var shield_animation_time: float = 0.0
+var shield_visual_alpha: float = 0.0
+var shield_graphics: Node2D
+
+@export_group("Shield Graphics")
+@export var shield_visual_radius: float = 25.0
+@export var shield_visual_offset: Vector2 = Vector2(0, 0)
+@export var shield_rotation_speed: float = 1.5
+@export var shield_pulse_speed: float = 5.0
+@export var shield_fade_duration: float = 0.15
+
+# Player graphics.
+@onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+
+@onready var weapon_sprite: Sprite2D = $WeaponSprite
+
+# Weapon graphics.
+const SWORD_TEXTURE = preload("res://art/dungeon/weapons/sword.tres")
+const AXE_TEXTURE = preload("res://art/dungeon/weapons/battle_axe.tres")
+const SPEAR_TEXTURE = preload("res://art/dungeon/weapons/spear.tres")
 
 func _ready() -> void:
-	z_index = 10
+	z_index = 0
 	health = max_health
 	mana = maxf(max_mana, 0.0)
 	current_weapon = null
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	health_changed.emit(health, max_health)
 	mana_changed.emit(mana, max_mana)
+	animated_sprite.play("idle")
+	weapon_sprite.hide()
+	setup_shield_graphics()
 
 func _physics_process(delta: float) -> void:
+
 	if defeated:
 		velocity = Vector2.ZERO
 		return
+
 	update_timers(delta)
 	update_dodge_cooldown(delta)
 	update_magic(delta)
+
 	var dodge_key_pressed: bool = Input.is_key_pressed(KEY_SHIFT)
-	var dodge_just_pressed: bool = dodge_key_pressed and not dodge_key_was_pressed
+
+	var dodge_just_pressed: bool = (
+		dodge_key_pressed and not dodge_key_was_pressed
+	)
+
 	dodge_key_was_pressed = dodge_key_pressed
+
 	if is_dodging:
 		update_dodge(delta)
+
 	else:
+
 		if dodge_just_pressed:
 			start_dodge()
+
 		if not is_dodging:
 			handle_movement()
 			handle_attack()
 			handle_magic_input()
+
+	# Update the player graphics.
+	update_animation()
+	update_weapon_sprite()
+	update_shield_graphics(delta)
 	queue_redraw()
 
 func update_timers(delta: float) -> void:
@@ -219,6 +258,220 @@ func update_magic(delta: float) -> void:
 		set_mana(mana + maxf(mana_regeneration, 0.0) * delta)
 	magic_cooldowns_changed.emit(firebolt_cooldown_remaining, shield_cooldown_remaining)
 
+# Update the shield's rotation, pulse, and transparency.
+func update_shield_graphics(delta: float) -> void:
+
+	if not is_instance_valid(shield_graphics):
+		return
+
+	shield_graphics.position = shield_visual_offset
+
+	var fade_speed: float = (
+		1.0 / maxf(shield_fade_duration, 0.001)
+	)
+
+	if shield_active:
+
+		shield_visual_alpha = move_toward(
+			shield_visual_alpha,
+			1.0,
+			delta * fade_speed
+		)
+
+	else:
+
+		shield_visual_alpha = move_toward(
+			shield_visual_alpha,
+			0.0,
+			delta * fade_speed
+		)
+
+	if shield_visual_alpha <= 0.0:
+
+		shield_graphics.hide()
+
+		shield_animation_time = 0.0
+
+		return
+
+	shield_graphics.show()
+
+	shield_animation_time += delta
+
+	shield_graphics.queue_redraw()
+
+# Draw the magical barrier and rotating runes.
+func draw_magic_shield() -> void:
+
+	if shield_visual_alpha <= 0.0:
+		return
+
+	var alpha: float = shield_visual_alpha
+
+	var pulse: float = sin(
+		shield_animation_time * shield_pulse_speed
+	)
+
+	var radius: float = (
+		shield_visual_radius + pulse * 1.5
+	)
+
+	var rotation_angle: float = (
+		shield_animation_time * shield_rotation_speed
+	)
+
+	# Shield colors.
+	var outer_glow: Color = Color(
+		0.15, 0.55, 1.0, 0.10 * alpha
+	)
+
+	var barrier_color: Color = Color(
+		0.20, 0.65, 1.0, 0.12 * alpha
+	)
+
+	var outer_ring: Color = Color(
+		0.15, 0.45, 0.90, 0.65 * alpha
+	)
+
+	var inner_ring: Color = Color(
+		0.45, 0.85, 1.0, 0.90 * alpha
+	)
+
+	var rune_color: Color = Color(
+		0.75, 0.95, 1.0, alpha
+	)
+
+	# Soft glow surrounding the shield.
+	shield_graphics.draw_circle(
+		Vector2.ZERO,
+		radius + 4.0,
+		outer_glow
+	)
+
+	# Transparent magical barrier.
+	shield_graphics.draw_circle(
+		Vector2.ZERO,
+		radius,
+		barrier_color
+	)
+
+	# Outer shield ring.
+	shield_graphics.draw_arc(
+		Vector2.ZERO,
+		radius,
+		0.0,
+		TAU,
+		48,
+		outer_ring,
+		3.0
+	)
+
+	# Bright inner shield ring.
+	shield_graphics.draw_arc(
+		Vector2.ZERO,
+		radius - 2.0,
+		0.0,
+		TAU,
+		48,
+		inner_ring,
+		1.5
+	)
+
+	# Draw six rotating magical runes.
+	for i in range(6):
+
+		var angle: float = (
+			rotation_angle + float(i) * TAU / 6.0
+		)
+
+		var outward: Vector2 = Vector2(
+			cos(angle),
+			sin(angle)
+		)
+
+		var tangent: Vector2 = outward.orthogonal()
+
+		var rune_position: Vector2 = (
+			outward * radius
+		)
+
+		# Diamond-shaped rune.
+		var rune_points: PackedVector2Array = (
+			PackedVector2Array([
+				rune_position + outward * 3.5,
+				rune_position + tangent * 2.0,
+				rune_position - outward * 3.5,
+				rune_position - tangent * 2.0
+			])
+		)
+
+		shield_graphics.draw_colored_polygon(
+			rune_points,
+			rune_color
+		)
+
+	# Draw three rotating highlights.
+	for i in range(3):
+
+		var highlight_angle: float = (
+			-rotation_angle
+			+ float(i) * TAU / 3.0
+		)
+
+		shield_graphics.draw_arc(
+			Vector2.ZERO,
+			radius + 1.0,
+			highlight_angle,
+			highlight_angle + 0.45,
+			8,
+			rune_color,
+			2.0
+		)
+
+	# Draw small orbiting magical particles.
+	for i in range(8):
+
+		var particle_angle: float = (
+			-rotation_angle * 0.75
+			+ float(i) * TAU / 8.0
+		)
+
+		var particle_radius: float = (
+			radius + 5.0
+			+ sin(
+				shield_animation_time * 4.0
+				+ float(i)
+			) * 2.0
+		)
+
+		var particle_position: Vector2 = Vector2(
+			cos(particle_angle),
+			sin(particle_angle)
+		) * particle_radius
+
+		var particle_alpha: float = (
+			0.55
+			+ sin(
+				shield_animation_time * 6.0
+				+ float(i)
+			) * 0.35
+		)
+
+		var particle_color: Color = Color(
+			0.50,
+			0.85,
+			1.0,
+			particle_alpha * alpha
+		)
+
+		shield_graphics.draw_rect(
+			Rect2(
+				particle_position - Vector2.ONE,
+				Vector2(2.0, 2.0)
+			),
+			particle_color
+		)
+
 func set_mana(amount: float) -> void:
 	var new_mana: float = clampf(amount, 0.0, maxf(max_mana, 0.0))
 	if is_equal_approx(new_mana, mana):
@@ -304,30 +557,122 @@ func die() -> void:
 		return
 	defeated = true
 	velocity = Vector2.ZERO
+	# Stop the animation and darken the player.
+	animated_sprite.stop()
+	animated_sprite.modulate = Color(0.4, 0.4, 0.4)
+	weapon_sprite.hide()
 	if shield_active:
 		deactivate_shield()
+	shield_visual_alpha = 0.0
+	if is_instance_valid(shield_graphics):
+		shield_graphics.hide()
 	print("Player defeated!")
 	queue_redraw()
 	player_defeated.emit()
 
-func _draw() -> void:
-	var half_size: float = player_size / 2.0
-	var body_color: Color = Color(0.2, 0.6, 1.0)
+# Player animation
+func update_animation() -> void:
+
+	# Face left or right.
+	if facing_direction.x < 0:
+		animated_sprite.flip_h = true
+
+	elif facing_direction.x > 0:
+		animated_sprite.flip_h = false
+
+	# Select the movement animation.
+	if velocity.length() > 0.1 or is_dodging:
+
+		if animated_sprite.animation != "run":
+			animated_sprite.play("run")
+
+	else:
+
+		if animated_sprite.animation != "idle":
+			animated_sprite.play("idle")
+
+	# Flash red when taking damage.
 	if damage_flash_timer > 0.0:
-		body_color = Color.WHITE
-	if defeated:
-		body_color = Color(0.3, 0.3, 0.3)
-	draw_rect(Rect2(-half_size, -half_size, player_size, player_size), body_color)
-	if shield_active:
-		draw_arc(Vector2.ZERO, 22.0, 0.0, TAU, 40, Color(0.2, 0.75, 1.0, 0.9), 3.0)
+		animated_sprite.modulate = Color(1.0, 0.4, 0.4)
+
+	else:
+		animated_sprite.modulate = Color.WHITE
+
+# Weapon graphics
+func update_weapon_sprite() -> void:
+	if defeated or not has_weapon():
+		weapon_sprite.hide()
+		return
+
+	# Select the equipped weapon.
+	match current_weapon.weapon_type:
+
+		WeaponData.WeaponType.SWORD:
+			weapon_sprite.texture = SWORD_TEXTURE
+
+		WeaponData.WeaponType.BATTLE_AXE:
+			weapon_sprite.texture = AXE_TEXTURE
+
+		WeaponData.WeaponType.SPEAR:
+			weapon_sprite.texture = SPEAR_TEXTURE
+
+		WeaponData.WeaponType.FISTS:
+			weapon_sprite.hide()
+			return
+
+	weapon_sprite.show()
+
+	# Determine which side the character is facing.
+	var hand_side: float = 1.0
+
+	if animated_sprite.flip_h:
+		hand_side = -1.0
+
+	# Position the weapon near the character's hand.
+	var hand_position: Vector2 = Vector2(
+		hand_side * 7.0,
+		5.0
+	)
+
+	if attack_flash_timer > 0.0:
+
+		# Point the weapon toward the attack direction.
+		weapon_sprite.rotation = (
+			attack_direction.angle() + PI / 2.0
+		)
+
+		# Extend the weapon during an attack.
+		weapon_sprite.position = (
+			hand_position + attack_direction * 5.0
+		)
+
+	else:
+
+		# Rest the weapon beside the character.
+		weapon_sprite.position = hand_position
+
+		# Tilt the weapon slightly outward.
+		weapon_sprite.rotation = deg_to_rad(
+			hand_side * 25.0
+		)
+
+func _draw() -> void:
+
 	if defeated:
 		return
-	draw_line(Vector2.ZERO, facing_direction * 12.0, Color.WHITE, 2.0)
-	if has_weapon():
-		draw_equipped_weapon()
-	if attack_flash_timer > 0.0:
-		draw_attack_effect()
 
+	# Retain the temporary fist graphics.
+	if has_weapon():
+
+		if current_weapon.weapon_type == WeaponData.WeaponType.FISTS:
+
+			draw_equipped_weapon()
+
+	# Draw the melee attack effect.
+	if attack_flash_timer > 0.0:
+
+		draw_attack_effect()
+				
 func draw_equipped_weapon() -> void:
 	var side_direction: Vector2 = facing_direction.orthogonal()
 	var weapon_start: Vector2 = side_direction * 9.0
@@ -357,3 +702,25 @@ func draw_attack_effect() -> void:
 	var angle: float = attack_direction.angle()
 	var half_angle: float = current_weapon.get_half_attack_angle()
 	draw_arc(Vector2.ZERO, current_weapon.attack_range, angle - half_angle, angle + half_angle, 32, current_weapon.weapon_color, 3.0)
+
+# Create a separate node for the magical shield.
+func setup_shield_graphics() -> void:
+
+	shield_graphics = Node2D.new()
+
+	shield_graphics.name = "ShieldGraphics"
+
+	shield_graphics.position = shield_visual_offset
+
+	shield_graphics.z_index = 2
+
+	shield_graphics.texture_filter = (
+		CanvasItem.TEXTURE_FILTER_NEAREST
+	)
+
+	add_child(shield_graphics)
+
+	shield_graphics.draw.connect(draw_magic_shield)
+
+	shield_graphics.hide()
+	

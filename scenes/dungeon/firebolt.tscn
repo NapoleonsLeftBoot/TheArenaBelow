@@ -4,3 +4,6 @@
 
 [node name="Firebolt" type="Node2D" unique_id=371833702]
 script = ExtResource("1_k78ws")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=500642612]
+texture_filter = 1
