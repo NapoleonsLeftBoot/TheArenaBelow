@@ -18,6 +18,7 @@ config/icon="res://icon.svg"
 
 RunData="*uid://dsoeni63syjen"
 WeaponTypes="*uid://p6rww7mclxuf"
+GameManager="*uid://c6f5s6826e7ak"
 
 [display]
 
