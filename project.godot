@@ -11,20 +11,20 @@ config_version=5
 [application]
 
 config/name="TheArenaBelow"
+run/main_scene="res://scenes/dungeon/dungeon_level.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
-RunData="*uid://dsoeni63syjen"
-WeaponTypes="*uid://p6rww7mclxuf"
-GameManager="*uid://c6f5s6826e7ak"
+RunData="*res://scripts/shared/run_data.gd"
+WeaponTypes="*res://scripts/global/weapon_types.gd"
+GameManager="*res://scripts/shared/game_manager.gd"
 
 [display]
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
-window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

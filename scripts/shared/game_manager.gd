@@ -1,3 +1,4 @@
+
 extends Node
 
 # Controls the full dungeon -> arena -> dungeon loop.
@@ -49,7 +50,7 @@ func enter_arena() -> void:
 	var arena_scene: PackedScene = load(ARENA_SCENE)
 	var arena: Node = arena_scene.instantiate()
 	var fighter: Player = arena.get_node_or_null(
-        "Player"
+		"Player"
 	) as Player
 
 	if fighter == null:
@@ -57,17 +58,26 @@ func enter_arena() -> void:
 		arena.free()
 		return
 
-	# The arena currently supports Fists and Hammer.
+	# Transfer the selected dungeon weapon to the arena.
 	match RunData.get_weapon_id():
+		"sword":
+			fighter.set_weapon(WeaponData.WeaponType.SWORD)
+
 		"battle_axe":
-			fighter.set_weapon(WeaponTypes.Type.HAMMER)
+			fighter.set_weapon(WeaponData.WeaponType.BATTLE_AXE)
+
+		"spear":
+			fighter.set_weapon(WeaponData.WeaponType.SPEAR)
+
+		"fists":
+			fighter.set_weapon(WeaponData.WeaponType.FISTS)
+
 		_:
-			fighter.set_weapon(WeaponTypes.Type.FISTS)
+			fighter.set_weapon(WeaponData.WeaponType.FISTS)
 
 	in_arena = true
 
-	# Arena _ready() initializes its player at full HP.
-	# Restore the saved health after that initialization.
+	# Restore saved health after arena initialization.
 	var old_scene: Node = get_tree().current_scene
 
 	get_tree().root.add_child(arena)
@@ -77,6 +87,7 @@ func enter_arena() -> void:
 	fighter.health = RunData.current_health
 
 	var arena_hud: Node = arena.get_node_or_null("Hud")
+
 	if arena_hud != null:
 		arena_hud.sync_health_bars()
 
