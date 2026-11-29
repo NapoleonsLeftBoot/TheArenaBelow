@@ -1,14 +1,13 @@
-
 extends Node
 
 # Controls the full dungeon -> arena -> dungeon loop.
 
-const DUNGEON_SCENE = preload(
-    "res://scenes/dungeon/dungeon_level.tscn"
+const DUNGEON_SCENE: String = (
+	"res://scenes/dungeon/dungeon_level.tscn"
 )
 
-const ARENA_SCENE = preload(
-    "res://scenes/arena/level.tscn"
+const ARENA_SCENE: String = (
+	"res://scenes/arena/level.tscn"
 )
 
 var run_started: bool = false
@@ -47,7 +46,8 @@ func enter_arena() -> void:
 		push_error("No weapon selected.")
 		return
 
-	var arena: Node = ARENA_SCENE.instantiate()
+	var arena_scene: PackedScene = load(ARENA_SCENE)
+	var arena: Node = arena_scene.instantiate()
 	var fighter: Player = arena.get_node_or_null(
         "Player"
 	) as Player
@@ -105,7 +105,7 @@ func arena_won(remaining_health: int) -> void:
 	print("Entering Dungeon ", current_dungeon)
 	print("Difficulty: ", get_difficulty_name())
 
-	get_tree().change_scene_to_packed(DUNGEON_SCENE)
+	get_tree().change_scene_to_file(DUNGEON_SCENE)
 
 
 func player_lost() -> void:
@@ -114,4 +114,4 @@ func player_lost() -> void:
 
 	# Start a completely new run.
 	start_new_run()
-	get_tree().change_scene_to_packed(DUNGEON_SCENE)
+	get_tree().change_scene_to_file(DUNGEON_SCENE)
