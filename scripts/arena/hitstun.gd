@@ -9,9 +9,9 @@ func enter() -> void:
 	impact_vel = 0.0
 	player.fast_falling = false
 	player.buffer.clear()
-
-	if player.animation.has_animation(crouch_anim):
-		player.animation.play(crouch_anim)
+	
+	if player.hit_in_crouch == false:
+		player.animation.play(player.current_moveset.crouch.animation)
 
 
 func process_physics(delta: float) -> State:
