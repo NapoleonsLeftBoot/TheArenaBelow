@@ -133,7 +133,7 @@ extends Node2D
 @export var door_collision_extra_depth: float = 0.0
 
 @export var door_interior_half_width: float = 12.0
-@export var door_trigger_offset: float = 8.0
+@export var door_trigger_offset: float = 2.0
 
 @export_group("Wall Graphics")
 

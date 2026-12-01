@@ -71,7 +71,7 @@ const FISTS = preload(
 @export var trap_wall_clearance: int = 2
 @export var trap_debug_messages: bool = false
 
-# Relative weights, not percentages that must add to 100.
+# Relative weights
 @export_group("Enemy Type Weights")
 @export_range(0, 100) var standard_weight: int = 50
 @export_range(0, 100) var fast_weight: int = 20
@@ -80,7 +80,10 @@ const FISTS = preload(
 
 @export_group("Weapon Pedestals")
 @export var pedestal_spacing: float = 75.0
-@export var pedestal_vertical_offset: float = 55.0
+@export var pedestal_vertical_offset: float = 0
+
+@export_group("Reward Pedestals")
+@export var reward_pedestal_vertical_offset: float = 0.0
 
 @onready var dungeon_generator = $DungeonGenerator
 @onready var dungeon_player = $DungeonPlayer
@@ -195,7 +198,7 @@ func _physics_process(_delta: float) -> void:
 	)
 
 	var player_feet: Vector2 = (
-		dungeon_player.get_node("CollisionShape2D").global_position
+		dungeon_player.get_node("CollisionShape2D2").global_position
 		)
 	if player_feet.distance_to(exit_position) < 12.0:
 		if dungeon_generator.has_next_room():
@@ -826,7 +829,7 @@ func spawn_reward_pedestals() -> void:
 	)
 
 	var vertical_offset: float = minf(
-		90.0,
+		reward_pedestal_vertical_offset,
 		room_height / 2.0 - 45.0
 	)
 
