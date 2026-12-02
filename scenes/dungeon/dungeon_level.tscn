@@ -6,9 +6,17 @@
 [ext_resource type="TileSet" uid="uid://vdwknwskwhcw" path="res://art/dungeon/tilesets/prison_tileset.tres" id="4_gws18"]
 [ext_resource type="Script" uid="uid://upg4jcu0cmvf" path="res://scripts/dungeon/dungeon_hud.gd" id="4_hoaul"]
 [ext_resource type="Texture2D" uid="uid://jmpde735ysdb" path="res://art/dungeon/doors/door_locked.tres" id="5_ayiaq"]
+[ext_resource type="Shader" uid="uid://couxw3eygxab5" path="res://scenes/dungeon/vignette.gdshader" id="7_o4icm"]
+[ext_resource type="AudioStream" uid="uid://dm3bq6n00rgli" path="res://art/arena/wind.mp3" id="8_ah6ji"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gws18"]
 size = Vector2(10, 6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6aheq"]
+shader = ExtResource("7_o4icm")
+shader_parameter/vignette_intensity = 0.4
+shader_parameter/vignette_opacity = 0.5
+shader_parameter/vignette_color = Color(0, 0, 0, 1)
 
 [node name="DungeonLevel" type="Node2D" unique_id=317267156]
 y_sort_enabled = true
@@ -133,6 +141,28 @@ offset_left = 20.0
 offset_top = 140.0
 offset_right = 164.0
 offset_bottom = 163.0
+theme_override_font_sizes/font_size = 24
 text = "Damage Bonus: +0"
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=853614315]
+z_index = -4
+offset_left = -2435.0
+offset_top = -1623.0
+offset_right = 2444.0
+offset_bottom = 1640.0
+color = Color(0, 0, 0, 1)
+
+[node name="Vignette" type="CanvasLayer" parent="." unique_id=404319642]
+
+[node name="ColorRect" type="ColorRect" parent="Vignette" unique_id=955347875]
+material = SubResource("ShaderMaterial_6aheq")
+offset_right = 1934.0
+offset_bottom = 1072.0
+color = Color(0, 0, 0, 1)
+
+[node name="WindSound" type="AudioStreamPlayer2D" parent="." unique_id=1881976181]
+stream = ExtResource("8_ah6ji")
+volume_db = 3.213
+bus = &"Ambience"
 
 [editable path="DungeonPlayer"]

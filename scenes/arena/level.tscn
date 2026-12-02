@@ -10,8 +10,11 @@
 [ext_resource type="Texture2D" uid="uid://bkk1rhyenyd5y" path="res://art/arena/over flipped.png" id="5_ld3in"]
 [ext_resource type="Texture2D" uid="uid://dvv57dse1g8cf" path="res://art/arena/prison_layer_floor.png" id="6_a5r5p"]
 [ext_resource type="Resource" uid="uid://cw6feqmbl7x4g" path="res://scripts/arena/sword_moveset.tres" id="7_2rf7r"]
-[ext_resource type="Texture2D" uid="uid://ddgwhgt8131mf" path="res://art/arena/prison_layer._background.png" id="7_tfkaf"]
 [ext_resource type="Resource" uid="uid://crxn36uc6wajc" path="res://scripts/arena/spear_moveset.tres" id="8_ldnau"]
+[ext_resource type="Texture2D" uid="uid://bu0asbunrxfad" path="res://art/arena/prison_layer.png" id="12_ld3in"]
+[ext_resource type="Shader" uid="uid://bvn32fnqdm2k" path="res://scripts/arena/arena_filter.gdshader" id="13_s201b"]
+[ext_resource type="Texture2D" uid="uid://cjoqlkocsbmo" path="res://art/arena/arena_curve.png" id="14_on4b4"]
+[ext_resource type="Texture2D" uid="uid://0xiwouhdttii" path="res://art/arena/bloom.png" id="15_sf5i3"]
 
 [sub_resource type="GDScript" id="GDScript_tfkaf"]
 
@@ -20,6 +23,33 @@ size = Vector2(128, 1162.15)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6aheq"]
 size = Vector2(1999, 207.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1bndv"]
+shader = ExtResource("13_s201b")
+shader_parameter/pixelize_enabled = true
+shader_parameter/pixel_size = 4.000000142499999
+shader_parameter/pixelize_mix = 0.10000000475
+shader_parameter/layer_1_tex = ExtResource("15_sf5i3")
+shader_parameter/layer_1_opacity = 1.0
+shader_parameter/layer_1_blend = 1
+shader_parameter/layer_2_opacity = 1.0
+shader_parameter/layer_2_blend = 3
+shader_parameter/layer_3_opacity = 1.0
+shader_parameter/layer_3_blend = 0
+shader_parameter/layer_4_opacity = 1.0
+shader_parameter/layer_4_blend = 0
+shader_parameter/layer_5_opacity = 1.0
+shader_parameter/layer_5_blend = 0
+shader_parameter/layer_6_opacity = 1.0
+shader_parameter/layer_6_blend = 0
+shader_parameter/layer_7_opacity = 1.0
+shader_parameter/layer_7_blend = 0
+shader_parameter/contrast_curve = ExtResource("14_on4b4")
+shader_parameter/curve_enabled = true
+shader_parameter/curve_opacity = 1.0
+shader_parameter/vignette_intensity = 0.26400001254
+shader_parameter/vignette_opacity = 0.4850000230375
+shader_parameter/vignette_color = Color(0, 0, 0, 1)
 
 [node name="level" type="Node2D" unique_id=550869359]
 script = SubResource("GDScript_tfkaf")
@@ -138,4 +168,16 @@ shape = SubResource("RectangleShape2D_6aheq")
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=417621930]
 z_index = -4
 position = Vector2(960, 540)
-texture = ExtResource("7_tfkaf")
+texture = ExtResource("12_ld3in")
+
+[node name="Shader" type="CanvasLayer" parent="." unique_id=1940613993]
+layer = 3
+
+[node name="ColorRect" type="ColorRect" parent="Shader" unique_id=1978871395]
+material = SubResource("ShaderMaterial_1bndv")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

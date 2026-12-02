@@ -23,6 +23,11 @@ var ai_held: Dictionary = {}
 @export var sword_moveset: WeaponMoveset
 @export var spear_moveset: WeaponMoveset
 
+@onready var main_sprite: AnimatedSprite2D = $Sprite
+@onready var rim_sprite: AnimatedSprite2D = $Sprite/RimSprite
+
+var rim_offset := Vector2(3, -3)
+
 var current_moveset: WeaponMoveset
 # shared runtime state
 var health: int = 100
@@ -76,13 +81,26 @@ func _ready():
 	if current_moveset == null:
 		set_weapon(WeaponData.WeaponType.BATTLE_AXE)
 	state_machine.init(current_moveset)
+	process_priority = 100
+	sprite.frame_changed.connect(_sync_rim)
+	sprite.animation_changed.connect(_sync_rim)
+	_sync_rim()
 
 func _process(delta):
+	_sync_rim()
 	if hitfreeze_ticks > 0:
 		return
 	state_machine.process_frame(delta)
 	
+func _sync_rim() -> void:
+	if rim_sprite.animation != sprite.animation:
+		rim_sprite.animation = sprite.animation
+	rim_sprite.frame = sprite.frame
+	rim_sprite.flip_h = sprite.flip_h
 
+	var side: float = -1.0 if sprite.flip_h else 1.0
+	rim_sprite.position = Vector2(rim_offset.x * side, rim_offset.y)
+	
 func _physics_process(delta):
 	if combo_timer > 0.0:
 		combo_timer -= delta

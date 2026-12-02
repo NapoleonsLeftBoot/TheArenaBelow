@@ -72,6 +72,10 @@ var damage_flash_timer: float = 0.0
 var animation_prefix: String = "standard"
 var previous_position: Vector2 = Vector2.ZERO
 
+@export_group("Audio")
+@export var hit_stream: AudioStream
+@export var hit_volume_db: float = 0.0
+
 func _ready() -> void:
 	z_index = 0
 
@@ -405,7 +409,9 @@ func take_damage(amount: int) -> void:
 
 	health = maxi(health - amount, 0)
 	damage_flash_timer = 0.15
-
+	
+	play_sound_at_position(hit_stream)
+	
 	print(
 		name,
 		" (",
@@ -570,3 +576,16 @@ func _draw() -> void:
 		),
 		Color(0.2, 0.8, 0.2)
 	)
+
+func play_sound_at_position(stream: AudioStream) -> void:
+	if stream == null:
+		return
+	var p := AudioStreamPlayer2D.new()
+	p.stream = stream
+	p.bus = "SFX"
+	p.volume_db = hit_volume_db
+	p.pitch_scale = randf_range(0.9, 1.1)
+	p.finished.connect(p.queue_free)
+	get_tree().current_scene.add_child(p)
+	p.global_position = global_position
+	p.play()

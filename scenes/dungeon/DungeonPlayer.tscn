@@ -1,54 +1,38 @@
 [gd_scene format=3 uid="uid://btwnpybhqi71q"]
 
 [ext_resource type="Script" uid="uid://d130gu7fts7p4" path="res://scripts/dungeon/dungeon_player.gd" id="1_qo1o2"]
-[ext_resource type="Texture2D" uid="uid://fsfwkik8kw28" path="res://art/dungeon/source_assets/0x72_DungeonTilesetII_v1.7/0x72_DungeonTilesetII_v1.7.png" id="2_yfdks"]
+[ext_resource type="Texture2D" uid="uid://dky46jieun2p3" path="res://art/characters/guy pixel/1.PNG" id="2_08dpk"]
+[ext_resource type="Texture2D" uid="uid://xwdio5xg0ge8" path="res://art/characters/guy pixel/2.PNG" id="3_1avdl"]
 [ext_resource type="Texture2D" uid="uid://bold6jbf7me3w" path="res://art/dungeon/weapons/spear.tres" id="3_gn2q1"]
+[ext_resource type="Texture2D" uid="uid://iqb3ib5ey7py" path="res://art/characters/guy pixel/3.PNG" id="4_saxs7"]
+[ext_resource type="Texture2D" uid="uid://dutp425u4ar4v" path="res://art/characters/guy pixel/4.PNG" id="5_p88n6"]
+[ext_resource type="Texture2D" uid="uid://da3egyrlwb7tw" path="res://art/characters/guy pixel/5.PNG" id="6_saxs7"]
+[ext_resource type="Texture2D" uid="uid://cg6gvjp42mjt2" path="res://art/characters/guy pixel/6.PNG" id="7_p88n6"]
+[ext_resource type="Texture2D" uid="uid://4c5fq12cyay2" path="res://art/characters/guy pixel/7.PNG" id="8_egn0j"]
+[ext_resource type="AudioStream" uid="uid://shbg6okfw26w" path="res://art/arena/step2.wav" id="10_p88n6"]
+[ext_resource type="AudioStream" uid="uid://cynn78fdtldyd" path="res://art/arena/woosh.wav" id="11_egn0j"]
+[ext_resource type="AudioStream" uid="uid://c6ryta1rnugba" path="res://art/arena/punch.wav" id="12_ccgkq"]
+[ext_resource type="AudioStream" uid="uid://d1ld8e0qqe0dm" path="res://art/arena/firebolt.wav" id="13_13wdr"]
+[ext_resource type="AudioStream" uid="uid://b3u56s3dsauws" path="res://art/arena/sheild.wav" id="14_6jkx2"]
+[ext_resource type="AudioStream" uid="uid://6l1wnrb1nyeh" path="res://art/arena/damaged.wav" id="15_ibner"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wblkt"]
 size = Vector2(14, 14)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_yfdks"]
-atlas = ExtResource("2_yfdks")
-region = Rect2(144, 96, 16, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_gn2q1"]
-atlas = ExtResource("2_yfdks")
-region = Rect2(176, 96, 16, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_qhe6n"]
-atlas = ExtResource("2_yfdks")
-region = Rect2(128, 96, 16, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_vc5bi"]
-atlas = ExtResource("2_yfdks")
-region = Rect2(160, 96, 16, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_1avdl"]
-atlas = ExtResource("2_yfdks")
-region = Rect2(208, 96, 16, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_saxs7"]
-atlas = ExtResource("2_yfdks")
-region = Rect2(224, 96, 16, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_p88n6"]
-atlas = ExtResource("2_yfdks")
-region = Rect2(240, 96, 16, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_wblkt"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_yfdks")
+"texture": ExtResource("2_08dpk")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_gn2q1")
+"texture": ExtResource("3_1avdl")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_qhe6n")
+"texture": ExtResource("4_saxs7")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_vc5bi")
+"texture": ExtResource("5_p88n6")
 }],
 "loop": 1,
 "name": &"idle",
@@ -56,13 +40,13 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_1avdl")
+"texture": ExtResource("6_saxs7")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_saxs7")
+"texture": ExtResource("7_p88n6")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_p88n6")
+"texture": ExtResource("8_egn0j")
 }],
 "loop": 1,
 "name": &"run",
@@ -72,6 +56,10 @@ animations = [{
 [node name="DungeonPlayer" type="CharacterBody2D" unique_id=428537041]
 collision_layer = 2
 script = ExtResource("1_qo1o2")
+fist_swing = ExtResource("12_ccgkq")
+sword_swing = ExtResource("12_ccgkq")
+axe_swing = ExtResource("12_ccgkq")
+spear_swing = ExtResource("12_ccgkq")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=394702026]
 shape = SubResource("RectangleShape2D_wblkt")
@@ -80,9 +68,8 @@ shape = SubResource("RectangleShape2D_wblkt")
 texture_filter = 1
 scale = Vector2(1.25, 1.25)
 sprite_frames = SubResource("SpriteFrames_wblkt")
-animation = &"idle"
+animation = &"run"
 autoplay = "idle"
-frame_progress = 0.19761255
 
 [node name="WeaponSprite" type="Sprite2D" parent="." unique_id=1615922777]
 z_index = 1
@@ -92,3 +79,36 @@ scale = Vector2(0.8, 0.8)
 texture = ExtResource("3_gn2q1")
 offset = Vector2(0, -10)
 region_rect = Rect2(288, 64, 16, 32)
+
+[node name="WalkSound" type="AudioStreamPlayer2D" parent="." unique_id=794878776]
+stream = ExtResource("10_p88n6")
+volume_db = -3.614
+pitch_scale = 0.97
+bus = &"SFX"
+
+[node name="DodgeSound" type="AudioStreamPlayer2D" parent="." unique_id=1832353928]
+stream = ExtResource("11_egn0j")
+volume_db = -12.753
+pitch_scale = 1.11
+bus = &"SFX"
+
+[node name="AttackSound" type="AudioStreamPlayer2D" parent="." unique_id=1790496939]
+stream = ExtResource("12_ccgkq")
+volume_db = -9.236
+bus = &"SFX"
+
+[node name="FireboltSound" type="AudioStreamPlayer2D" parent="." unique_id=2122384049]
+stream = ExtResource("13_13wdr")
+volume_db = -11.645
+bus = &"SFX"
+
+[node name="ShieldSound" type="AudioStreamPlayer2D" parent="." unique_id=105440151]
+stream = ExtResource("14_6jkx2")
+volume_db = -2.008
+pitch_scale = 0.86
+bus = &"SFX"
+
+[node name="DamagedSound" type="AudioStreamPlayer2D" parent="." unique_id=176407898]
+stream = ExtResource("15_ibner")
+volume_db = -17.266
+bus = &"SFX"

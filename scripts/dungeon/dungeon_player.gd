@@ -71,6 +71,23 @@ var shield_graphics: Node2D
 
 @onready var weapon_sprite: Sprite2D = $WeaponSprite
 
+#player sounds.
+@onready var dodge_sound: AudioStreamPlayer2D = $DodgeSound
+@onready var walk_sound: AudioStreamPlayer2D = $WalkSound
+@onready var attack_sound: AudioStreamPlayer2D = $AttackSound
+@onready var shield_sound: AudioStreamPlayer2D = $ShieldSound
+@onready var firebolt_sound: AudioStreamPlayer2D = $FireboltSound
+@onready var damaged_sound: AudioStreamPlayer2D = $DamagedSound
+@export var step_interval: float = 0.35
+
+@export_group("Attack Sounds")
+@export var fist_swing: AudioStream
+@export var sword_swing: AudioStream
+@export var axe_swing: AudioStream
+@export var spear_swing: AudioStream
+
+var step_timer: float = 0.0
+
 # Weapon graphics.
 const SWORD_TEXTURE = preload("res://art/dungeon/weapons/sword.tres")
 const AXE_TEXTURE = preload("res://art/dungeon/weapons/battle_axe.tres")
@@ -84,6 +101,7 @@ func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	health_changed.emit(health, max_health)
 	mana_changed.emit(mana, max_mana)
+	animated_sprite.frame_changed.connect(_on_sprite_frame_changed)
 	animated_sprite.play("idle")
 	weapon_sprite.hide()
 	setup_shield_graphics()
@@ -165,6 +183,8 @@ func start_dodge() -> void:
 	dodge_time_remaining = dodge_duration
 	dodge_cooldown_remaining = dodge_cooldown
 	print("Player dodged.")
+	dodge_sound.pitch_scale = randf_range(0.95, 1.05)
+	dodge_sound.play()
 
 func update_dodge(delta: float) -> void:
 	if not is_dodging:
@@ -216,6 +236,7 @@ func attack() -> void:
 	attack_flash_timer = 0.15
 	attack_direction = facing_direction
 	attack_performed.emit()
+	play_attack_sound()
 	print("Attacking with ", current_weapon.weapon_name)
 	var enemy_list: Array = get_tree().get_nodes_in_group("dungeon_enemies")
 	for enemy in enemy_list:
@@ -500,6 +521,8 @@ func cast_firebolt() -> void:
 	if direction == Vector2.ZERO:
 		direction = Vector2.RIGHT
 	firebolt_cast.emit(global_position, direction, firebolt_damage, firebolt_range)
+	firebolt_sound.pitch_scale = randf_range(0.95, 1.05)
+	firebolt_sound.play()
 	print("Firebolt cast! Mana: ", snappedf(mana, 0.1))
 
 func cast_shield() -> void:
@@ -513,6 +536,7 @@ func cast_shield() -> void:
 	shield_time_remaining = shield_duration
 	shield_cooldown_remaining = shield_cooldown
 	shield_started.emit()
+	shield_sound.play()
 	queue_redraw()
 	print("Arcane Shield activated! Mana: ", snappedf(mana, 0.1))
 
@@ -529,6 +553,8 @@ func take_damage(amount: int) -> void:
 	if defeated or is_dodging or shield_active or amount <= 0 or immunity_timer > 0.0:
 		return
 	health = maxi(health - amount, 0)
+	damaged_sound.pitch_scale = randf_range(0.9, 1.1)
+	damaged_sound.play()
 	immunity_timer = damage_immunity
 	damage_flash_timer = 0.2
 	print("Player health: ", health, "/", max_health)
@@ -558,6 +584,7 @@ func die() -> void:
 	defeated = true
 	velocity = Vector2.ZERO
 	# Stop the animation and darken the player.
+	walk_sound.stop()
 	animated_sprite.stop()
 	animated_sprite.modulate = Color(0.4, 0.4, 0.4)
 	weapon_sprite.hide()
@@ -723,4 +750,31 @@ func setup_shield_graphics() -> void:
 	shield_graphics.draw.connect(draw_magic_shield)
 
 	shield_graphics.hide()
-	
+
+func _on_sprite_frame_changed() -> void:
+	if defeated or is_dodging:
+		return
+	if animated_sprite.animation != "run":
+		return
+	if animated_sprite.frame == 1:   # frames start at 0, so this is the second frame
+		walk_sound.pitch_scale = randf_range(0.9, 1.1)
+		walk_sound.play()
+
+
+func play_attack_sound() -> void:
+	var swing: AudioStream = null
+	match current_weapon.weapon_type:
+		WeaponData.WeaponType.FISTS:
+			swing = fist_swing
+		WeaponData.WeaponType.SWORD:
+			swing = sword_swing
+		WeaponData.WeaponType.BATTLE_AXE:
+			swing = axe_swing
+		WeaponData.WeaponType.SPEAR:
+			swing = spear_swing
+
+	if swing == null:
+		return
+	attack_sound.stream = swing
+	attack_sound.pitch_scale = randf_range(0.95, 1.05)
+	attack_sound.play()

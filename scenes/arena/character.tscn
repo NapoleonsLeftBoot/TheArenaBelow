@@ -3832,6 +3832,9 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_hv865"]
+blend_mode = 1
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6aheq"]
 size = Vector2(152, 363)
 
@@ -5652,6 +5655,14 @@ texture = ExtResource("6_2kavf")
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1843441239]
 position = Vector2(14.000001, -181.00002)
 scale = Vector2(0.282, 0.298)
+sprite_frames = SubResource("SpriteFrames_yy16p")
+animation = &"Idle"
+
+[node name="RimSprite" type="AnimatedSprite2D" parent="Sprite" unique_id=1928096988]
+modulate = Color(0.98301905, 0.8952131, 0, 1)
+z_index = -1
+material = SubResource("CanvasItemMaterial_hv865")
+position = Vector2(3, -3)
 sprite_frames = SubResource("SpriteFrames_yy16p")
 animation = &"Idle"
 
