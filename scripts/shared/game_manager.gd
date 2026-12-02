@@ -11,6 +11,10 @@ const ARENA_SCENE: String = (
 	"res://scenes/arena/level.tscn"
 )
 
+const TITLE_SCENE: String = (
+	"res://scenes/shared/title_screen.tscn"
+)
+
 var run_started: bool = false
 var current_dungeon: int = 1
 var in_arena: bool = false
@@ -86,13 +90,20 @@ func enter_arena() -> void:
 	fighter.max_health = RunData.get_max_health()
 	fighter.health = RunData.current_health
 
+	# Remove the previous dungeon scene.
+	if is_instance_valid(old_scene):
+		old_scene.queue_free()
+
+	# Synchronize the arena HUD.
 	var arena_hud: Node = arena.get_node_or_null("Hud")
 
 	if arena_hud != null:
-		arena_hud.sync_health_bars()
-
-	if is_instance_valid(old_scene):
-		old_scene.queue_free()
+		if arena_hud.has_method("sync_health_bars"):
+			arena_hud.sync_health_bars()
+		else:
+			push_warning("Arena HUD is missing sync_health_bars.")
+	else:
+		push_warning("Arena HUD was not found.")
 
 	print("Entered Arena ", current_dungeon)
 	print("Health: ", RunData.current_health,
@@ -126,3 +137,22 @@ func player_lost() -> void:
 	# Start a completely new run.
 	start_new_run()
 	get_tree().change_scene_to_file(DUNGEON_SCENE)
+
+func begin_new_game() -> void:
+	get_tree().paused = false
+
+	start_new_run()
+
+	get_tree().change_scene_to_file(DUNGEON_SCENE)
+	
+func return_to_title() -> void:
+	get_tree().paused = false
+
+	RunData.reset_run()
+
+	run_started = false
+	current_dungeon = 1
+	in_arena = false
+	run_finished = false
+
+	get_tree().change_scene_to_file(TITLE_SCENE)

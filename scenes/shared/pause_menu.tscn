@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://rps1fge4i34j"]
+
+[ext_resource type="Script" uid="uid://b4cgq0wdcn2wt" path="res://scripts/shared/pause_menu.gd" id="1_mm6qj"]
+
+[node name="PauseMenu" type="CanvasLayer" unique_id=414786792]
+script = ExtResource("1_mm6qj")

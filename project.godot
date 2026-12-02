@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="TheArenaBelow"
-run/main_scene="res://scenes/dungeon/dungeon_level.tscn"
+run/main_scene="uid://b6jnrqsp0o7s4"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 RunData="*res://scripts/shared/run_data.gd"
 WeaponTypes="*res://scripts/global/weapon_types.gd"
 GameManager="*res://scripts/shared/game_manager.gd"
+PauseMenu="*uid://rps1fge4i34j"
 
 [display]
 
