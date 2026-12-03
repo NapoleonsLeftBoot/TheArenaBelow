@@ -7,11 +7,15 @@
 [ext_resource type="Texture2D" uid="uid://dfymj2r0gbofl" path="res://art/characters/Test/attack_1.png" id="2_x72q6"]
 [ext_resource type="Texture2D" uid="uid://dso165pl7s2dy" path="res://art/characters/Test/attack_2.png" id="3_1ns2v"]
 [ext_resource type="Resource" uid="uid://cw6i8k5saoglr" path="res://scripts/arena/hammer_moveset.tres" id="3_urndu"]
+[ext_resource type="AudioStream" uid="uid://shbg6okfw26w" path="res://art/arena/step2.wav" id="4_03dyo"]
+[ext_resource type="AudioStream" uid="uid://cynn78fdtldyd" path="res://art/arena/woosh.wav" id="5_1yxxi"]
 [ext_resource type="Texture2D" uid="uid://t1ui0cvkgsu1" path="res://art/arena/man.png" id="6_2kavf"]
 [ext_resource type="Script" uid="uid://cpad24nv51cxb" path="res://scripts/arena/state_machine.gd" id="6_c1cp6"]
 [ext_resource type="Resource" uid="uid://ck6p2ei8cvj2g" path="res://scripts/arena/moves/hammer_air_heavy.tres" id="6_hv865"]
+[ext_resource type="AudioStream" uid="uid://c6ryta1rnugba" path="res://art/arena/punch.wav" id="6_va35g"]
 [ext_resource type="Script" uid="uid://ciliyb8vs8xoq" path="res://scripts/arena/idle.gd" id="7_60n01"]
 [ext_resource type="Resource" uid="uid://c8ieoxcnvng03" path="res://scripts/arena/moves/sword_heavy.tres" id="7_no0f3"]
+[ext_resource type="AudioStream" uid="uid://b3u56s3dsauws" path="res://art/arena/sheild.wav" id="7_p541a"]
 [ext_resource type="Script" uid="uid://c50cbpbwnohlf" path="res://scripts/arena/walk.gd" id="7_s1w26"]
 [ext_resource type="Texture2D" uid="uid://dqfr5sp0w41g1" path="res://art/characters/Guy/Crouch/0001.png" id="9_km62m"]
 [ext_resource type="Texture2D" uid="uid://dhqvlq06si63j" path="res://art/characters/Guy/BackDash/0001.png" id="9_vb6l3"]
@@ -5437,6 +5441,7 @@ tracks/1/keys = {
 resource_name = "walk"
 length = 0.6333366996977479
 loop_mode = 1
+step = 0.016666668
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -5620,6 +5625,14 @@ collision_layer = 2
 script = ExtResource("1_hivrc")
 fists_moveset = ExtResource("2_3qmyj")
 hammer_moveset = ExtResource("3_urndu")
+step_sound = ExtResource("4_03dyo")
+step_frames = Array[int]([22, 36])
+jump_sfx = ExtResource("5_1yxxi")
+dash_sfx = ExtResource("5_1yxxi")
+default_hit_sound = ExtResource("6_va35g")
+block_sound = ExtResource("7_p541a")
+parry_sound = ExtResource("7_p541a")
+ko_sound = ExtResource("34_v5eec")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=2100688323]
 stream = ExtResource("34_v5eec")

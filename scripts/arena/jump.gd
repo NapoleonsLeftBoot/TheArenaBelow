@@ -7,6 +7,7 @@ var jump_button_held: bool = true;
 func enter() -> void:
 	super()
 	player.jump_start_x = player.position.x
+	player.play_sfx(player.jump_sfx)
 	if player.transition_anim != &"":
 		player.animation.play(player.current_moveset.get(player.transition_anim).animation)
 		player.transition_anim = &""

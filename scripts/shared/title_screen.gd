@@ -167,8 +167,13 @@ func create_information_panel() -> void:
 
 	information_panel.hide()
 
-
+func _fade_out_music() -> void:
+	var tween: Tween = create_tween()
+	tween.tween_property($Music, "volume_db", -40.0, 1.2)
+	await tween.finished
+	
 func start_game() -> void:
+	_fade_out_music()
 	GameManager.begin_new_game()
 
 

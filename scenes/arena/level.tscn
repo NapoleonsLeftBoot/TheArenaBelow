@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://dfmbt3sam5dh8" path="res://scenes/arena/track.gd" id="4_h1fw1"]
 [ext_resource type="Texture2D" uid="uid://bkk1rhyenyd5y" path="res://art/arena/over flipped.png" id="5_ld3in"]
 [ext_resource type="Texture2D" uid="uid://dvv57dse1g8cf" path="res://art/arena/prison_layer_floor.png" id="6_a5r5p"]
+[ext_resource type="FontFile" uid="uid://bd5bsehq5nk2u" path="res://art/arena/Jersey10-Regular.ttf" id="6_on4b4"]
 [ext_resource type="Resource" uid="uid://cw6feqmbl7x4g" path="res://scripts/arena/sword_moveset.tres" id="7_2rf7r"]
 [ext_resource type="Resource" uid="uid://crxn36uc6wajc" path="res://scripts/arena/spear_moveset.tres" id="8_ldnau"]
 [ext_resource type="Texture2D" uid="uid://bu0asbunrxfad" path="res://art/arena/prison_layer.png" id="12_ld3in"]
@@ -99,14 +100,23 @@ offset_right = 20.0
 offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_colors/font_color = Color(0.5858467, 1.8049031e-06, 4.3317675e-07, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("6_on4b4")
 theme_override_font_sizes/font_size = 72
 text = "YOU WIN"
 
 [node name="Combo Counter" type="RichTextLabel" parent="Hud" unique_id=77254701]
-offset_top = 151.88
-offset_right = 40.0
-offset_bottom = 191.88004
-theme_override_font_sizes/normal_font_size = 36
+clip_contents = false
+offset_left = 58.015
+offset_top = 149.745
+offset_right = 342.69238
+offset_bottom = 299.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/normal_font = ExtResource("6_on4b4")
+theme_override_font_sizes/normal_font_size = 72
 bbcode_enabled = true
 fit_content = true
 autowrap_mode = 0
@@ -128,15 +138,31 @@ zoom_speed = 20.0
 
 [node name="Boss" parent="." unique_id=1279432752 instance=ExtResource("2_8amx1")]
 z_index = 1
-position = Vector2(939, 766)
+position = Vector2(1660, 875.79)
 sword_moveset = ExtResource("7_2rf7r")
 spear_moveset = ExtResource("8_ldnau")
+step_sound = null
+step_frames = Array[int]([1])
+jump_sfx = null
+dash_sfx = null
+default_hit_sound = null
+block_sound = null
+parry_sound = null
+ko_sound = null
 
 [node name="Player" parent="." unique_id=475324690 instance=ExtResource("2_0ik2u")]
 z_index = 1
-position = Vector2(200, 700)
+position = Vector2(200, 875.79)
 sword_moveset = ExtResource("7_2rf7r")
 spear_moveset = ExtResource("8_ldnau")
+step_sound = null
+step_frames = Array[int]([22])
+jump_sfx = null
+dash_sfx = null
+default_hit_sound = null
+block_sound = null
+parry_sound = null
+ko_sound = null
 
 [node name="Right Wall" type="StaticBody2D" parent="." unique_id=1121501326]
 position = Vector2(370.59, 15.3)

@@ -1,8 +1,6 @@
 class_name PlayerParryState
 extends PlayerState
 
-func enter() -> void:
-	player.jump_sound.play()
 
 func exit(new_state: State = null) -> void:
 		super(new_state)

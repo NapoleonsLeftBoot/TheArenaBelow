@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b6jnrqsp0o7s4"]
 
 [ext_resource type="Script" uid="uid://ljxwrt5rnl55" path="res://scripts/shared/title_screen.gd" id="1_6r2ti"]
+[ext_resource type="AudioStream" uid="uid://c5ubn5ukx41hc" path="res://art/arena/intro.wav" id="2_6ci1x"]
 
 [node name="TitleScreen" type="Control" unique_id=123434871]
 layout_mode = 3
@@ -10,3 +11,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_6r2ti")
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=569921569]
+stream = ExtResource("2_6ci1x")
+volume_db = -10.556
+autoplay = true
