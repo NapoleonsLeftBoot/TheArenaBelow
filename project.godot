@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="TheArenaBelow"
-run/main_scene="uid://b6jnrqsp0o7s4"
+run/main_scene="uid://br08yjfb4xbcy"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[audio]
+
+buses/default_bus_layout="uid://cdsytxqwenf5k"
 
 [autoload]
 

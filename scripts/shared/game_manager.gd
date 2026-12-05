@@ -21,6 +21,44 @@ var in_arena: bool = false
 var run_finished: bool = false
 
 
+var _arena_packed: PackedScene
+
+func _ready() -> void:
+	preload_arena()   # autoloads run before the first scene, so the load starts at launch
+
+func is_arena_ready() -> bool:
+	if _arena_packed != null:
+		return true
+	var status: int = ResourceLoader.load_threaded_get_status(ARENA_SCENE)
+	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return false
+	# finished, failed, or never requested: stop waiting
+	if status == ResourceLoader.THREAD_LOAD_LOADED:
+		_arena_packed = ResourceLoader.load_threaded_get(ARENA_SCENE) as PackedScene
+	return true
+
+func get_arena_progress() -> float:
+	if _arena_packed != null:
+		return 1.0
+	var progress: Array = []
+	ResourceLoader.load_threaded_get_status(ARENA_SCENE, progress)
+	if progress.is_empty():
+		return 0.0
+	return progress[0]
+
+func preload_arena() -> void:
+	if _arena_packed == null:
+		ResourceLoader.load_threaded_request(ARENA_SCENE, "PackedScene", true)
+
+func _get_arena_scene() -> PackedScene:
+	if _arena_packed == null:
+		var status: int = ResourceLoader.load_threaded_get_status(ARENA_SCENE)
+		if status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE or status == ResourceLoader.THREAD_LOAD_FAILED:
+			_arena_packed = load(ARENA_SCENE)   # never requested, so load normally
+		else:
+			_arena_packed = ResourceLoader.load_threaded_get(ARENA_SCENE) as PackedScene
+	return _arena_packed
+
 func start_new_run() -> void:
 	RunData.reset_run()
 	current_dungeon = 1
@@ -50,9 +88,13 @@ func enter_arena() -> void:
 	if not RunData.has_weapon():
 		push_error("No weapon selected.")
 		return
-
-	var arena_scene: PackedScene = load(ARENA_SCENE)
+	var t0: int = Time.get_ticks_msec()
+	var arena_scene: PackedScene = _get_arena_scene()
+	#var arena_scene: PackedScene = load(ARENA_SCENE)
+	print("load: ", Time.get_ticks_msec() - t0, " ms")
+	t0 = Time.get_ticks_msec()
 	var arena: Node = arena_scene.instantiate()
+	print("instantiate: ", Time.get_ticks_msec() - t0, " ms")
 	var fighter: Player = arena.get_node_or_null(
 		"Player"
 	) as Player
@@ -83,8 +125,10 @@ func enter_arena() -> void:
 
 	# Restore saved health after arena initialization.
 	var old_scene: Node = get_tree().current_scene
-
+	
+	t0 = Time.get_ticks_msec()
 	get_tree().root.add_child(arena)
+	print("add_child: ", Time.get_ticks_msec() - t0, " ms")
 	get_tree().current_scene = arena
 
 	fighter.max_health = RunData.get_max_health()

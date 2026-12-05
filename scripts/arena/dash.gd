@@ -11,6 +11,7 @@ func enter() -> void:
 	braking = false
 	dash_dir = get_move_dir()
 	var relation: int = dash_relation()
+	player.play_sfx(player.dash_sfx)
 		
 	if dash_dir == 0.0:
 		if sprite_flipped:

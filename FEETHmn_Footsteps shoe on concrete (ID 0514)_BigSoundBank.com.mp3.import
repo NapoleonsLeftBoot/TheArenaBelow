@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://l1s7a24r6g6k"
+path="res://.godot/imported/FEETHmn_Footsteps shoe on concrete (ID 0514)_BigSoundBank.com.mp3-39a810da8478b672eae4df72c23b85b3.mp3str"
+
+[deps]
+
+source_file="res://FEETHmn_Footsteps shoe on concrete (ID 0514)_BigSoundBank.com.mp3"
+dest_files=["res://.godot/imported/FEETHmn_Footsteps shoe on concrete (ID 0514)_BigSoundBank.com.mp3-39a810da8478b672eae4df72c23b85b3.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

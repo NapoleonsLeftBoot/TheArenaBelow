@@ -10,24 +10,25 @@ const ARENA_SCENE: PackedScene = preload(
 )
 
 
-static func get_arena_weapon() -> WeaponTypes.Type:
+static func get_arena_weapon() -> WeaponData.WeaponType:
 	match RunData.get_weapon_id():
 		"fists":
-			return WeaponTypes.Type.FISTS
+			return WeaponData.WeaponType.FISTS
 
 		"battle_axe":
-			# Temporary mapping until the axe moveset exists.
-			return WeaponTypes.Type.HAMMER
+			return WeaponData.WeaponType.BATTLE_AXE
 
-		"sword", "spear":
-			# Temporary mapping until these movesets exist.
-			return WeaponTypes.Type.FISTS
+		"sword":
+			return WeaponData.WeaponType.SWORD
+			
+		"spear":
+			return WeaponData.WeaponType.SPEAR
 
 		_:
 			push_warning(
                 "Unknown dungeon weapon. Using Fists."
 			)
-			return WeaponTypes.Type.FISTS
+			return WeaponData.WeaponType.FISTS
 
 
 static func enter_arena(tree: SceneTree) -> void:

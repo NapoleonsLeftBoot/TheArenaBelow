@@ -10,7 +10,8 @@ func enter() -> void:
 	tick = 0
 	braking = false
 	dash_dir = get_move_dir()
-		
+	player.play_sfx(player.dash_sfx)
+	
 	if player.slide_dir != 0:
 		dash_dir = player.slide_dir
 		player.slide_dir = 0.0

@@ -6,6 +6,7 @@ var land_timer: int = 0
 func enter() -> void:
 	super()
 	land_timer = 0
+	player.play_sfx(player.land_sfx)
 	player.animation.play(player.current_moveset.land.animation)
 
 func exit(new_state: State = null) -> void:

@@ -17,11 +17,18 @@ var opponent: Player
 @export var is_ai: bool = false
 var ai_held: Dictionary = {}
 
+
+
 @export_group("Weapon Movesets")
 @export var fists_moveset: WeaponMoveset
 @export var hammer_moveset: WeaponMoveset
 @export var sword_moveset: WeaponMoveset
 @export var spear_moveset: WeaponMoveset
+
+@onready var main_sprite: AnimatedSprite2D = $Sprite
+@onready var rim_sprite: AnimatedSprite2D = $Sprite/RimSprite
+
+var rim_offset := Vector2(3, -3)
 
 var current_moveset: WeaponMoveset
 # shared runtime state
@@ -58,6 +65,33 @@ var true_combo_counter: int = 0
 var transition_anim: StringName = &""
 
 signal combo_changed(new_value: int)
+
+@export_group("Sounds")
+@export var step_sound: AudioStream
+@export var step_frames: Array[int] = [1]   # frames of "walk" where a foot lands
+@export var jump_sfx: AudioStream
+@export var land_sfx: AudioStream
+@export var dash_sfx: AudioStream
+@export var default_hit_sound: AudioStream  # used when a hitbox has no hit_sound
+@export var block_sound: AudioStream
+@export var parry_sound: AudioStream
+@export var ko_sound: AudioStream
+
+
+func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch_jitter: float = 0.05) -> void:
+	if stream == null:
+		return
+	var p := AudioStreamPlayer2D.new()
+	p.stream = stream
+	p.bus = "SFX"
+	p.volume_db = volume_db
+	p.max_distance = 4000.0
+	p.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
+	p.global_position = global_position
+	p.finished.connect(p.queue_free)
+	get_tree().current_scene.add_child(p)
+	p.play()
+
 var combo_counter: int = 0:
 	set(value):
 		combo_counter = value
@@ -76,13 +110,31 @@ func _ready():
 	if current_moveset == null:
 		set_weapon(WeaponData.WeaponType.BATTLE_AXE)
 	state_machine.init(current_moveset)
+	process_priority = 100
+	sprite.frame_changed.connect(_sync_rim)
+	sprite.animation_changed.connect(_sync_rim)
+	sprite.frame_changed.connect(_on_sprite_frame_changed)
+	_sync_rim()
+
+func _on_sprite_frame_changed() -> void:
+	if state_machine.current_state is PlayerWalkState and sprite.frame in step_frames:
+		play_sfx(step_sound, -6.0)
 
 func _process(delta):
+	_sync_rim()
 	if hitfreeze_ticks > 0:
 		return
 	state_machine.process_frame(delta)
 	
+func _sync_rim() -> void:
+	if rim_sprite.animation != sprite.animation:
+		rim_sprite.animation = sprite.animation
+	rim_sprite.frame = sprite.frame
+	rim_sprite.flip_h = sprite.flip_h
 
+	var side: float = -1.0 if sprite.flip_h else 1.0
+	rim_sprite.position = Vector2(rim_offset.x * side, rim_offset.y)
+	
 func _physics_process(delta):
 	if combo_timer > 0.0:
 		combo_timer -= delta
@@ -120,10 +172,12 @@ func take_hit(move: HitboxData, facing: int) -> void:
 		
 	if can_block(move):
 		if parry_tick_count <= parry_window:
+			play_sfx(parry_sound) 
 			apply_hitfreeze(ceil(move.hitfreeze_frames / 2))
 			parry = true;
 			return
 		else:
+			play_sfx(block_sound)
 			apply_hitfreeze(move.hitfreeze_frames)
 			velocity.x = (ceil(move.knockback.x * facing * BLOCK_MULT_X))
 			blockstun_ticks = ceil(move.blockstun_frames)
@@ -144,7 +198,7 @@ func take_hit(move: HitboxData, facing: int) -> void:
 	combo_counter += 1
 	
 	#print("combo counter: ", combo_counter)
-	
+	play_sfx(default_hit_sound)
 	hit_in_crouch = false
 	health -= move.damage
 	health_changed.emit(maxi(health, 0), max_health)

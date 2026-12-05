@@ -92,6 +92,7 @@ const FISTS = preload(
 @onready var reward_pedestals: Node2D = $RewardPedestals
 @onready var hud = $HUD
 @onready var traps: Node2D = $Traps
+@onready var wind_sound: AudioStreamPlayer2D = $WindSound
 
 var encounter_state: EncounterState = EncounterState.UNLOCKED
 var transitioning: bool = false
@@ -171,7 +172,9 @@ func _ready() -> void:
 		set_process_unhandled_key_input(false)
 		dungeon_player.set_physics_process(false)
 		return
-
+	wind_sound.volume_db = -80.0
+	wind_sound.play()
+	create_tween().tween_property(wind_sound, "volume_db", -18.0, 3.0)
 	spawn_player()
 	start_room_encounter()
 

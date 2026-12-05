@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://chikbhk5a5nro" path="res://scripts/dungeon/dungeon_enemy.gd" id="1_nksxs"]
 [ext_resource type="Texture2D" uid="uid://fsfwkik8kw28" path="res://art/dungeon/source_assets/0x72_DungeonTilesetII_v1.7/0x72_DungeonTilesetII_v1.7.png" id="2_26dou"]
+[ext_resource type="AudioStream" uid="uid://d1mkdfiuleai2" path="res://art/arena/hit.wav" id="2_mn5hw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wblkt"]
 
@@ -261,6 +262,8 @@ animations = [{
 [node name="DungeonEnemy" type="CharacterBody2D" unique_id=1335508347]
 collision_layer = 2
 script = ExtResource("1_nksxs")
+hit_stream = ExtResource("2_mn5hw")
+hit_volume_db = -5.195
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1843954222]
 scale = Vector2(14, 14)
