@@ -7,8 +7,36 @@
 script = ExtResource("1_54i2f")
 start_tick = 21
 end_tick = 24
-size = Vector2(232.545, 94.97)
-offset = Vector2(88.86, -228.61)
+size = Vector2(190.72, 89.825)
+offset = Vector2(148.895, -101.995)
+hit_attribute = "High"
+damage = 10
+knockback = Vector2(1127.502, -294.22)
+hitstun_frames = 21
+blockstun_frames = 17
+hitfreeze_frames = 14
+metadata/_custom_type_script = "uid://dhq073jonmyno"
+
+[sub_resource type="Resource" id="Resource_54i2f"]
+script = ExtResource("1_54i2f")
+start_tick = 21
+end_tick = 24
+size = Vector2(136.265, 56.29)
+offset = Vector2(85.805, -173.495)
+hit_attribute = "High"
+damage = 10
+knockback = Vector2(1127.502, -294.22)
+hitstun_frames = 21
+blockstun_frames = 17
+hitfreeze_frames = 14
+metadata/_custom_type_script = "uid://dhq073jonmyno"
+
+[sub_resource type="Resource" id="Resource_puxnr"]
+script = ExtResource("1_54i2f")
+start_tick = 21
+end_tick = 24
+size = Vector2(95.73, 44.175)
+offset = Vector2(39.94, -223.135)
 hit_attribute = "High"
 damage = 10
 knockback = Vector2(1127.502, -294.22)
@@ -19,9 +47,9 @@ metadata/_custom_type_script = "uid://dhq073jonmyno"
 
 [resource]
 script = ExtResource("2_puxnr")
-animation = "fists_air_light"
+animation = "sword_air_heavy"
 total_frames = 43
-hitboxes = Array[ExtResource("1_54i2f")]([SubResource("Resource_pn30r")])
+hitboxes = Array[ExtResource("1_54i2f")]([SubResource("Resource_pn30r"), SubResource("Resource_54i2f"), SubResource("Resource_puxnr")])
 traction = 0.7
 aerial = true
 strength = 2

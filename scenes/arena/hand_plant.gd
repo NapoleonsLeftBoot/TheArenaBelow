@@ -6,7 +6,8 @@ var handplant_dir: float = 1.0
 
 func enter() -> void:
 	super()
-	player.animation.play("handplant_catch")
+	if player.animation.has_animation("handplant_catch"):
+		player.animation.play("handplant_catch")
 	handplant_timer = 0
 	handplant_dir = get_move_dir()
 	if handplant_dir == 0.0:

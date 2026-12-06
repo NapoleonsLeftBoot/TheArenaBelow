@@ -4,12 +4,34 @@
 [ext_resource type="Resource" uid="uid://dymisa0fp44md" path="res://scripts/arena/moves/sword_air_light.tres" id="2_4ajwq"]
 [ext_resource type="Resource" uid="uid://bdvusouu4p5sm" path="res://scripts/arena/moves/sword_air_medium.tres" id="3_4ajwq"]
 [ext_resource type="Resource" uid="uid://db4s5gtyirfak" path="res://scripts/arena/moves/sword_crouch_heavy.tres" id="4_4ajwq"]
+[ext_resource type="Resource" uid="uid://c1cy6u7o86n01" path="res://scripts/arena/movement/sword/sword_away_walljump_squat.tres" id="4_iod8y"]
 [ext_resource type="Resource" uid="uid://mn6fxnf2vdg4" path="res://scripts/arena/moves/sword_crouch_light.tres" id="5_4ajwq"]
+[ext_resource type="Resource" uid="uid://c4nyepxh13i6c" path="res://scripts/arena/movement/sword/sword_away_walljump_to_fall.tres" id="5_ddn1d"]
 [ext_resource type="Resource" uid="uid://dt8xu2k7fy0w0" path="res://scripts/arena/moves/sword_crouch_medium.tres" id="6_4ajwq"]
+[ext_resource type="Resource" uid="uid://cn6nmiwud7tha" path="res://scripts/arena/movement/sword/sword_back_dash.tres" id="6_7yxa7"]
+[ext_resource type="Resource" uid="uid://n5a7wuts27rq" path="res://scripts/arena/movement/sword/sword_block.tres" id="7_n2t63"]
 [ext_resource type="Script" uid="uid://dawgyf47aiixc" path="res://scripts/global/weapon_moveset.gd" id="7_r4r4r"]
 [ext_resource type="Resource" uid="uid://c8ieoxcnvng03" path="res://scripts/arena/moves/sword_heavy.tres" id="8_4ajwq"]
+[ext_resource type="Resource" uid="uid://dynt80a3khaoi" path="res://scripts/arena/movement/sword/sword_crouch.tres" id="8_t51pl"]
 [ext_resource type="Resource" uid="uid://batp4dxjenpwp" path="res://scripts/arena/moves/sword_light.tres" id="9_4ajwq"]
+[ext_resource type="Resource" uid="uid://mh5o43fyeb2g" path="res://scripts/arena/movement/sword/sword_crouch_block.tres" id="9_jvoii"]
 [ext_resource type="Resource" uid="uid://di6d6bxy4dgdt" path="res://scripts/arena/moves/sword_medium.tres" id="10_4ajwq"]
+[ext_resource type="Resource" uid="uid://hgswlpnrawfp" path="res://scripts/arena/movement/sword/sword_crouch_unblock.tres" id="13_yxo8w"]
+[ext_resource type="Resource" uid="uid://dg0fxb63xrehk" path="res://scripts/arena/movement/sword/sword_dash.tres" id="14_f3gtk"]
+[ext_resource type="Resource" uid="uid://brajtp16g1u0f" path="res://scripts/arena/movement/sword/sword_fall.tres" id="15_oypih"]
+[ext_resource type="Resource" uid="uid://rd4a4gbwtbxl" path="res://scripts/arena/movement/sword/sword_hitstun.tres" id="16_hw337"]
+[ext_resource type="Resource" uid="uid://b5mr75edj0hr5" path="res://scripts/arena/movement/sword/sword_idle.tres" id="17_uc5sq"]
+[ext_resource type="Resource" uid="uid://djxccvfohoias" path="res://scripts/arena/movement/sword/sword_jump.tres" id="18_321ac"]
+[ext_resource type="Resource" uid="uid://bjd3en0enk5n5" path="res://scripts/arena/movement/sword/sword_jump_squat.tres" id="19_a7pk0"]
+[ext_resource type="Resource" uid="uid://cae5ytrknotes" path="res://scripts/arena/movement/sword/sword_ko.tres" id="20_s3sej"]
+[ext_resource type="Resource" uid="uid://3mh1o1cy4eoe" path="res://scripts/arena/movement/sword/sword_land.tres" id="21_ijd3o"]
+[ext_resource type="Resource" uid="uid://c66r8410px42g" path="res://scripts/arena/movement/sword/sword_land_dash.tres" id="22_whhhv"]
+[ext_resource type="Resource" uid="uid://db8adc5gb2ra2" path="res://scripts/arena/movement/sword/sword_land_to_idle.tres" id="23_j144t"]
+[ext_resource type="Resource" uid="uid://c2dititfvmi8q" path="res://scripts/arena/movement/sword/sword_uncrouch.tres" id="28_46mht"]
+[ext_resource type="Resource" uid="uid://cvnqrj8pnrrmm" path="res://scripts/arena/movement/sword/sword_walk.tres" id="29_hf20f"]
+[ext_resource type="Resource" uid="uid://cm3h6hgbx3r8e" path="res://scripts/arena/movement/sword/sword_walljump.tres" id="30_timur"]
+[ext_resource type="Resource" uid="uid://c7b8ck45wgkkk" path="res://scripts/arena/movement/sword/sword_walljump_squat.tres" id="31_mswqo"]
+[ext_resource type="Resource" uid="uid://x6gjg20n13vk" path="res://scripts/arena/movement/sword/sword_walljump_to_fall.tres" id="32_xamhc"]
 
 [resource]
 script = ExtResource("7_r4r4r")
@@ -22,4 +44,26 @@ crouch_heavy = ExtResource("4_4ajwq")
 air_light = ExtResource("2_4ajwq")
 air_medium = ExtResource("3_4ajwq")
 air_heavy = ExtResource("1_4ajwq")
+idle = ExtResource("17_uc5sq")
+walk = ExtResource("29_hf20f")
+jump_squat = ExtResource("19_a7pk0")
+jump = ExtResource("18_321ac")
+walljump = ExtResource("30_timur")
+fall = ExtResource("15_oypih")
+block = ExtResource("7_n2t63")
+land = ExtResource("21_ijd3o")
+crouch = ExtResource("8_t51pl")
+crouch_block = ExtResource("9_jvoii")
+crouch_unblock = ExtResource("13_yxo8w")
+uncrouch = ExtResource("28_46mht")
+hitstun = ExtResource("16_hw337")
+ko = ExtResource("20_s3sej")
+dash = ExtResource("14_f3gtk")
+back_dash = ExtResource("6_7yxa7")
+land_to_idle = ExtResource("23_j144t")
+walljump_squat = ExtResource("31_mswqo")
+walljump_to_fall = ExtResource("32_xamhc")
+land_dash = ExtResource("22_whhhv")
+away_walljump_squat = ExtResource("4_iod8y")
+away_walljump_to_fall = ExtResource("5_ddn1d")
 metadata/_custom_type_script = "uid://dawgyf47aiixc"

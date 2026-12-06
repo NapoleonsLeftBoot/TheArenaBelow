@@ -16,11 +16,24 @@ blockstun_frames = 18
 hitfreeze_frames = 14
 metadata/_custom_type_script = "uid://dhq073jonmyno"
 
+[sub_resource type="Resource" id="Resource_gwjx5"]
+script = ExtResource("1_gwjx5")
+start_tick = 15
+end_tick = 18
+size = Vector2(260.215, 66.595)
+offset = Vector2(149.895, -93.4)
+damage = 12
+knockback = Vector2(1844.2, -281.41)
+hitstun_frames = 29
+blockstun_frames = 18
+hitfreeze_frames = 14
+metadata/_custom_type_script = "uid://dhq073jonmyno"
+
 [resource]
 script = ExtResource("2_gakad")
-animation = "fists_light"
+animation = "sword_heavy"
 total_frames = 43
-hitboxes = Array[ExtResource("1_gwjx5")]([SubResource("Resource_8amx1")])
+hitboxes = Array[ExtResource("1_gwjx5")]([SubResource("Resource_8amx1"), SubResource("Resource_gwjx5")])
 traction = 0.9
 strength = 3
 cancel_start = 13

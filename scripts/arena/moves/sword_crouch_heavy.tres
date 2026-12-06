@@ -7,8 +7,36 @@
 script = ExtResource("1_ykkh1")
 start_tick = 15
 end_tick = 18
-size = Vector2(255.36, 72.855)
-offset = Vector2(107.96, -67.995)
+size = Vector2(235.375, 52.635)
+offset = Vector2(123.435, -69.085)
+hit_attribute = "Low"
+damage = 9
+knockback = Vector2(170.56, -65.63)
+hitstun_frames = 29
+blockstun_frames = 18
+hitfreeze_frames = 15
+metadata/_custom_type_script = "uid://dhq073jonmyno"
+
+[sub_resource type="Resource" id="Resource_ykkh1"]
+script = ExtResource("1_ykkh1")
+start_tick = 15
+end_tick = 18
+size = Vector2(221.34, 45.36)
+offset = Vector2(92.805, -114.245)
+hit_attribute = "Low"
+damage = 9
+knockback = Vector2(170.56, -65.63)
+hitstun_frames = 29
+blockstun_frames = 18
+hitfreeze_frames = 15
+metadata/_custom_type_script = "uid://dhq073jonmyno"
+
+[sub_resource type="Resource" id="Resource_3m7mw"]
+script = ExtResource("1_ykkh1")
+start_tick = 15
+end_tick = 18
+size = Vector2(168.03, 56.315)
+offset = Vector2(84.755, -164.18)
 hit_attribute = "Low"
 damage = 9
 knockback = Vector2(170.56, -65.63)
@@ -19,8 +47,9 @@ metadata/_custom_type_script = "uid://dhq073jonmyno"
 
 [resource]
 script = ExtResource("2_3m7mw")
+animation = "sword_crouch_heavy"
 total_frames = 39
-hitboxes = Array[ExtResource("1_ykkh1")]([SubResource("Resource_vgiv5")])
+hitboxes = Array[ExtResource("1_ykkh1")]([SubResource("Resource_vgiv5"), SubResource("Resource_ykkh1"), SubResource("Resource_3m7mw")])
 crouch = true
 strength = 3
 cancel_start = 16

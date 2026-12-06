@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dohxoxwjik7re"
-path="res://.godot/imported/0079.png-10c607554d5e0304865224d8872fbb49.ctex"
+path.s3tc="res://.godot/imported/0079.png-10c607554d5e0304865224d8872fbb49.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/characters/Guy/away_walljump_to_fall/0079.png"
-dest_files=["res://.godot/imported/0079.png-10c607554d5e0304865224d8872fbb49.ctex"]
+dest_files=["res://.godot/imported/0079.png-10c607554d5e0304865224d8872fbb49.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -36,5 +37,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=720
 detect_3d/compress_to=1

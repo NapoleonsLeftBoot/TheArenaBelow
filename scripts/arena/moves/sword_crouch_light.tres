@@ -15,6 +15,7 @@ metadata/_custom_type_script = "uid://dhq073jonmyno"
 
 [resource]
 script = ExtResource("2_l3qtv")
+animation = "sword_crouch_light"
 hitboxes = Array[ExtResource("1_fa8uu")]([SubResource("Resource_vgiv5")])
 crouch = true
 cancel_start = 5

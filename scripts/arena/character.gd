@@ -28,7 +28,7 @@ var ai_held: Dictionary = {}
 @onready var main_sprite: AnimatedSprite2D = $Sprite
 @onready var rim_sprite: AnimatedSprite2D = $Sprite/RimSprite
 
-var rim_offset := Vector2(3, -3)
+var rim_offset := Vector2(1.125, -1.125)
 
 var current_moveset: WeaponMoveset
 # shared runtime state
@@ -115,6 +115,8 @@ func _ready():
 	sprite.animation_changed.connect(_sync_rim)
 	sprite.frame_changed.connect(_on_sprite_frame_changed)
 	_sync_rim()
+	print("textures: ", Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, " MB")
+	print("static RAM: ", OS.get_static_memory_usage() / 1048576.0, " MB")
 
 func _on_sprite_frame_changed() -> void:
 	if state_machine.current_state is PlayerWalkState and sprite.frame in step_frames:
@@ -127,6 +129,12 @@ func _process(delta):
 	state_machine.process_frame(delta)
 	
 func _sync_rim() -> void:
+	if sprite.sprite_frames == null:
+		return
+	if rim_sprite.sprite_frames != sprite.sprite_frames:
+		rim_sprite.sprite_frames = sprite.sprite_frames
+	if not rim_sprite.sprite_frames.has_animation(sprite.animation):
+		return
 	if rim_sprite.animation != sprite.animation:
 		rim_sprite.animation = sprite.animation
 	rim_sprite.frame = sprite.frame
@@ -330,6 +338,12 @@ func set_weapon(weapon: WeaponData.WeaponType) -> void:
 			
 		WeaponData.WeaponType.SPEAR:
 			current_moveset = spear_moveset
+			
+	var path: String = GameManager.WEAPON_FRAMES.get(weapon, "")
+	print("frames path: ", path)
+	if path != "":
+		var frames: SpriteFrames = ResourceLoader.load(path) as SpriteFrames
+		get_node("Sprite").sprite_frames = frames
 			
 	print("Current weapon: ", weapon)
 	print("Current moveset: ", current_moveset)

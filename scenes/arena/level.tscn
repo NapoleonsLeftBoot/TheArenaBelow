@@ -139,6 +139,7 @@ zoom_speed = 20.0
 [node name="Boss" parent="." unique_id=1279432752 instance=ExtResource("2_8amx1")]
 z_index = 1
 position = Vector2(1660, 875.79)
+max_health = 100
 sword_moveset = ExtResource("7_2rf7r")
 spear_moveset = ExtResource("8_ldnau")
 step_sound = null
@@ -153,6 +154,8 @@ ko_sound = null
 [node name="Player" parent="." unique_id=475324690 instance=ExtResource("2_0ik2u")]
 z_index = 1
 position = Vector2(200, 875.79)
+max_health = 100
+is_ai = false
 sword_moveset = ExtResource("7_2rf7r")
 spear_moveset = ExtResource("8_ldnau")
 step_sound = null

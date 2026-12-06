@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MoveData" format=3 uid="uid://db8adc5gb2ra2"]
+
+[ext_resource type="Script" uid="uid://dhq073jonmyno" path="res://scripts/arena/moves/hitbox_data.gd" id="1_auew6"]
+[ext_resource type="Script" uid="uid://dumcnysw81a4l" path="res://scripts/arena/moves/move_data.gd" id="2_hjqnn"]
+
+[resource]
+script = ExtResource("2_hjqnn")
+name = "land_to_idle"
+animation = "sword_land_to_idle"
+metadata/_custom_type_script = "uid://dumcnysw81a4l"

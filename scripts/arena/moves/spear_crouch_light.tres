@@ -7,8 +7,8 @@
 script = ExtResource("1_bujw6")
 start_tick = 5
 end_tick = 8
-size = Vector2(220.54, 49.905)
-offset = Vector2(101.87, -94.12)
+size = Vector2(209.23, 49.905)
+offset = Vector2(71.205, -159.555)
 hit_attribute = "Low"
 damage = 6
 knockback = Vector2(860.835, -170.49)

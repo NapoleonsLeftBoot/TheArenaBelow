@@ -7,8 +7,8 @@
 script = ExtResource("1_e5fab")
 start_tick = 11
 end_tick = 15
-size = Vector2(269.95, 53.4)
-offset = Vector2(117.06, -63.79)
+size = Vector2(314.205, 53.4)
+offset = Vector2(130.37, -145)
 hit_attribute = "Low"
 damage = 6
 knockback = Vector2(1460.835, -170.49)
@@ -19,6 +19,7 @@ metadata/_custom_type_script = "uid://dhq073jonmyno"
 
 [resource]
 script = ExtResource("2_pyago")
+animation = "sword_crouch_medium"
 total_frames = 32
 hitboxes = Array[ExtResource("1_e5fab")]([SubResource("Resource_vgiv5")])
 crouch = true

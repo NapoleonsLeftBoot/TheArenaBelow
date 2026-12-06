@@ -16,7 +16,7 @@ metadata/_custom_type_script = "uid://dhq073jonmyno"
 
 [resource]
 script = ExtResource("2_xo70d")
-animation = "fists_light"
+animation = "sword_light"
 total_frames = 15
 hitboxes = Array[ExtResource("1_morpi")]([SubResource("Resource_8amx1")])
 traction = 0.9

@@ -6,5 +6,5 @@
 [resource]
 script = ExtResource("2_p5i2i")
 name = "idle"
-animation = "idle"
+animation = "axe_idle"
 metadata/_custom_type_script = "uid://dumcnysw81a4l"

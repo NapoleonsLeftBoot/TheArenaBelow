@@ -45,22 +45,18 @@ func _physics_process(_delta: float) -> void:
 
 	cooldown = maxi(cooldown - 1, 0)
 	mode_ticks -= 1
-	_watch_target(dist)
+	#_watch_target(dist)
 
 	# punish a whiffed move
-	if will_punish and _target_in_recovery() and _can_act():
-		if _try_attack(dist, dir):
-			will_punish = false
-			_set_mode("wait", 20)
+	#if will_punish and _target_in_recovery() and _can_act():
+	#	if _try_attack(dist, dir):
+	#		will_punish = false
+	#		_set_mode("wait", 20)
 #
-	if mode_ticks <= 0:
-		_pick_mode(dist)
-	_run_mode(dist, dir)
+	#if mode_ticks <= 0:
+	#	_pick_mode(dist)
+	#_run_mode(dist, dir)
 
-
-# ---------------------------------------------------------------------------
-# Choosing what to do
-# ---------------------------------------------------------------------------
 
 func _set_mode(new_mode: String, ticks: int) -> void:
 	mode = new_mode

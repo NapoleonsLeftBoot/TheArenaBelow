@@ -23,6 +23,17 @@ var run_finished: bool = false
 
 var _arena_packed: PackedScene
 
+const WEAPON_FRAMES: Dictionary = {
+	WeaponData.WeaponType.FISTS: "res://art/characters/Guy/fists_frames.tres",
+	WeaponData.WeaponType.BATTLE_AXE: "res://art/characters/Guy/battle_axe_frames.tres",
+	WeaponData.WeaponType.SWORD: "res://art/characters/Guy/sword_frames.tres",
+}
+
+func preload_weapon_frames(weapon: WeaponData.WeaponType) -> void:
+	var path: String = WEAPON_FRAMES.get(weapon, "")
+	if path != "":
+		ResourceLoader.load_threaded_request(path)
+
 func _ready() -> void:
 	preload_arena()   # autoloads run before the first scene, so the load starts at launch
 
@@ -113,7 +124,7 @@ func enter_arena() -> void:
 			fighter.set_weapon(WeaponData.WeaponType.BATTLE_AXE)
 
 		"spear":
-			fighter.set_weapon(WeaponData.WeaponType.SPEAR)
+			fighter.set_weapon(WeaponData.WeaponType.FISTS)
 
 		"fists":
 			fighter.set_weapon(WeaponData.WeaponType.FISTS)
